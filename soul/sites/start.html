@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="en" data-look="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soul Start</title>
+<style>
+  :root{
+    --canvas:#202124; --surface:#2A2B2E; --tile:#303134; --tile-hover:#3C4043;
+    --text:#E8EAED; --muted:#9AA0A6; --line:#3C4043;
+    --field:#101317; --field-hi:#171B20; --field-line:#2C323B; --field-line-focus:#5A6472;
+    --field-gloss:rgba(255,255,255,.05); --field-ring:rgba(255,255,255,.07);
+    --field-ink:#F2F4F6; --field-muted:#8B95A3; --field-chip:#1D2229; --field-chip-hover:#252B34;
+    --veil:rgba(28,30,33,.74); --shadow:rgba(0,0,0,.55)
+  }
+  :root[data-look="light"]{
+    --canvas:#FFFFFF; --surface:#F1F3F4; --tile:#F1F3F4; --tile-hover:#E8EAED;
+    --text:#202124; --muted:#5F6368; --line:#DADCE0;
+    --field:#FFFFFF; --field-hi:#FBFCFD; --field-line:#DDE2E7; --field-line-focus:#9AA3AF;
+    --field-gloss:rgba(0,0,0,.02); --field-ring:rgba(0,0,0,.05);
+    --field-ink:#15181C; --field-muted:#69717C; --field-chip:#F1F3F5; --field-chip-hover:#E7EAEE;
+    --veil:rgba(255,255,255,.8); --shadow:rgba(32,33,36,.18)
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{height:100%}
+  html{background:var(--canvas)}
+  body{margin:0;color:var(--text);background:var(--canvas);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;transition:color .2s}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .wall,.veil{position:fixed;inset:0;pointer-events:none}
+  .wall{z-index:-2;background-position:center;background-size:cover;background-repeat:no-repeat}
+  .veil{z-index:-1;background:var(--veil)}
+  body:not(.has-wall) .veil{display:none}
+
+  .ntp{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:12px 16px 22px}
+  .top{width:100%;max-width:520px;display:flex;align-items:center;justify-content:flex-end;gap:6px;min-height:38px}
+  .top a.link{font-size:12px;color:var(--text);text-decoration:none;padding:7px 9px;border-radius:8px;opacity:.9}
+  .top a.link:hover{background:var(--surface);opacity:1}
+  .icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--text)}
+  .icon:hover{background:var(--surface)}
+  .icon svg{width:17px;height:17px}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--tile);color:var(--text);
+    display:grid;place-items:center;font-size:12.5px;font-weight:600}
+  .avatar:hover{background:var(--tile-hover)}
+
+  .center{width:100%;max-width:470px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 0 36px}
+  .logo{margin:0 0 26px;font-size:clamp(46px,9vw,70px);line-height:1;font-weight:500;
+    letter-spacing:-.055em;color:var(--text);user-select:none}
+
+  .searchwrap{position:relative;width:100%}
+  .search{display:flex;align-items:center;gap:5px;height:56px;padding:0 7px;
+    background:linear-gradient(180deg,var(--field-hi),var(--field));
+    border:1px solid var(--field-line);border-radius:15px;
+    box-shadow:inset 0 1px 0 var(--field-gloss),0 24px 56px -44px var(--shadow);
+    transition:box-shadow .18s}
+  .search:focus-within{border-color:var(--field-line-focus);
+    box-shadow:inset 0 1px 0 var(--field-gloss),0 0 0 3px var(--field-ring),0 24px 56px -44px var(--shadow)}
+  .search input{flex:1;min-width:0;height:100%;border:0;outline:none;background:none;
+    color:var(--field-ink);font-size:15px;line-height:1.4;padding:0 3px;
+    -webkit-appearance:none;appearance:none}
+  .search input::placeholder{color:var(--field-muted)}
+  .search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none}
+  .engine{display:flex;align-items:center;gap:7px;height:38px;padding:0 9px 0 10px;flex:0 0 auto;
+    border-radius:9px;background:var(--field-chip);color:var(--field-ink);font-size:11.5px;font-weight:600}
+  .engine:hover{background:var(--field-chip-hover)}
+  .engine .mark{display:grid;place-items:center;width:16px;height:16px;border-radius:4px;
+    background:var(--field-ink);color:var(--field);font-size:8.5px;font-weight:700}
+  .engine .chev{width:10px;height:10px;color:var(--field-muted);stroke-width:2.4}
+  .engine .ename{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .iconbtn{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--field-muted);flex:0 0 auto}
+  .iconbtn:hover{background:var(--field-chip-hover);color:var(--field-ink)}
+  .iconbtn svg{width:16px;height:16px}
+  .hint{display:flex;align-items:center;height:24px;padding:0 6px;flex:0 0 auto;
+    border:1px solid var(--field-line);border-radius:6px;color:var(--field-muted);
+    font-size:10px;font-weight:600}
+  .ask{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 11px;flex:0 0 auto;
+    border-radius:9px;border:1px solid var(--field-line);background:transparent;
+    color:var(--field-ink);font-size:12px;font-weight:600}
+  .ask:hover{background:var(--field-chip-hover);border-color:var(--field-line-focus)}
+  .ask svg{width:12px;height:12px;stroke-width:2.2}
+
+  .tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 10px;margin:28px 0 0;width:100%}
+  .tilecell{position:relative;display:flex}
+  .tileedit{position:absolute;top:-3px;right:-4px;width:21px;height:21px;border-radius:50%;
+    display:grid;place-items:center;font-size:10px;line-height:1;color:var(--text);
+    background:var(--surface);border:1px solid var(--line);opacity:.6;transition:opacity .15s;
+    z-index:2}
+  .tilecell:hover .tileedit,.tileedit:focus-visible{opacity:1}
+  .tile{width:78px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:5px 2px;
+    border-radius:11px;text-decoration:none;color:var(--text)}
+  .tile .ico{width:44px;height:44px;border-radius:50%;background:var(--tile);display:grid;place-items:center;
+    font-size:15.5px;font-weight:600;color:var(--text);overflow:hidden;transition:background .15s}
+  .tile .ico img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+  .tile:hover .ico{background:var(--tile-hover)}
+  .tile .lbl{font-size:11px;line-height:1.25;color:var(--text);text-align:center;
+    max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.92}
+  .tile.add .ico{background:transparent;border:1px dashed var(--line);font-weight:400;color:var(--muted)}
+  .tile.add .ico svg{width:17px;height:17px}
+
+  .promo{display:flex;align-items:center;gap:11px;width:100%;margin:44px 0 0;
+    padding:11px 13px;border-radius:15px;background:var(--surface);cursor:pointer;text-align:left}
+  .promo:hover{background:var(--tile)}
+  .promo .pico{width:30px;height:30px;border-radius:50%;background:var(--tile);display:grid;place-items:center;flex:0 0 auto}
+  .promo .pico svg{width:15px;height:15px;color:var(--text)}
+  .promo .ptxt{flex:1;font-size:12px;color:var(--text);line-height:1.4}
+  .promo .ptxt small{display:block;margin-top:2px;font-size:10.5px;color:var(--muted)}
+  .promo .chev{color:var(--muted)}
+
+  .pop{position:absolute;z-index:30;top:56px;left:0;width:190px;padding:5px;border-radius:11px;
+    background:var(--surface);border:1px solid var(--line);box-shadow:0 16px 40px -18px var(--shadow)}
+  .pop button{display:block;width:100%;text-align:left;padding:9px 10px;border-radius:7px;font-size:12.5px;color:var(--text)}
+  .pop button:hover,.pop button.active{background:var(--tile-hover)}
+  .pop button.active::after{content:"✓";float:right;color:var(--text)}
+
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:40}
+  .sheet{position:fixed;z-index:41;left:50%;bottom:0;transform:translateX(-50%);
+    width:min(560px,100%);max-height:84vh;overflow:auto;padding:14px 18px 22px;
+    background:var(--canvas);border:1px solid var(--line);border-bottom:0;
+    border-radius:20px 20px 0 0;box-shadow:0 -24px 60px -32px var(--shadow)}
+  .sheet header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+  .sheet header b{font-size:14px;font-weight:600}
+  .sheet header button{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+  .sheet header button:hover{background:var(--surface);color:var(--text)}
+  .sheet header svg{width:15px;height:15px;stroke-width:2}
+  .sect-title{margin:18px 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 2px;border-top:1px solid var(--line)}
+  .sect-title + .row{border-top:0}
+  .row .label{font-size:13px}
+  .row .label small{display:block;margin-top:3px;font-size:11px;color:var(--muted);line-height:1.5}
+  .row select{padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);
+    color:var(--text);font-size:12.5px;outline:none}
+  .switch{position:relative;width:36px;height:20px;border-radius:999px;background:var(--line);transition:background .18s;border:0;cursor:pointer;flex:0 0 auto}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;
+    background:var(--canvas);transition:transform .18s}
+  .switch.on{background:var(--text)}
+  .switch.on::after{transform:translateX(16px)}
+
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .tool{display:flex;align-items:center;gap:9px;padding:10px;border-radius:11px;background:var(--surface);
+    text-align:left;border:1px solid transparent}
+  .tool:hover{border-color:var(--line);background:var(--tile)}
+  .tool i{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;flex:0 0 auto;
+    background:var(--tile);font-style:normal;font-size:11px;font-weight:700}
+  .tool b{display:block;font-size:12px;font-weight:600;line-height:1.2}
+  .tool small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+
+  .menu-link{display:flex;align-items:center;gap:11px;padding:10px;border-radius:10px;
+    text-decoration:none;color:var(--text);font-size:13px}
+  .menu-link:hover{background:var(--surface)}
+  .menu-link i{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;
+    background:var(--surface);color:var(--text);font-style:normal;font-size:10.5px;font-weight:600}
+  .fine{margin:12px 2px 0;font-size:11px;line-height:1.6;color:var(--muted)}
+
+  .field{display:block;margin:0 0 11px}
+  .field span{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+  .field input[type=text],.field input[type=url]{width:100%;padding:10px 11px;border-radius:9px;border:1px solid var(--line);
+    background:var(--surface);color:var(--text);font-size:13px;outline:none}
+  .field input:focus{border-color:var(--text)}
+  .scrow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line)}
+  .scrow .sico{width:30px;height:30px;border-radius:50%;background:var(--tile);display:grid;place-items:center;
+    font-size:12px;font-weight:600;overflow:hidden;flex:0 0 auto}
+  .scrow .sico img{width:100%;height:100%;object-fit:cover}
+  .scrow .smeta{flex:1;min-width:0}
+  .scrow .smeta b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .scrow .smeta small{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .linkbtn{padding:6px 9px;border-radius:7px;border:1px solid var(--line);font-size:11px;color:var(--text);flex:0 0 auto}
+  .linkbtn:hover{background:var(--surface)}
+  .linkbtn.danger{color:var(--muted)}
+  .pick{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .pick .preview{width:46px;height:46px;border-radius:11px;background:var(--surface);border:1px dashed var(--line);
+    display:grid;place-items:center;overflow:hidden;flex:0 0 auto;color:var(--muted);font-size:15px}
+  .pick .preview img{width:100%;height:100%;object-fit:cover}
+  .pick .picktxt{flex:1;font-size:11px;color:var(--muted);line-height:1.45}
+  .save{width:100%;padding:11px;border-radius:9px;background:var(--text);color:var(--canvas);
+    font-size:13px;font-weight:600;margin-top:4px}
+  .save:hover{opacity:.88}
+  .status{margin:8px 2px 0;font-size:11.5px;color:var(--muted);min-height:15px}
+  .status.err{color:#F2A5A5}
+  :root[data-look="light"] .status.err{color:#B3261E}
+
+  @media(max-width:420px){
+    .center{max-width:100%}
+    .tile{width:70px}
+    .tile .lbl{max-width:70px}
+    .tool b{font-size:11.5px}
+    .tools{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wall" id="wall" hidden></div>
+<div class="veil"></div>
+<div class="ntp">
+  <header class="top">
+    <a class="link" href="./osint.html">OSINT4ALL</a>
+    <a class="link" href="./gallery.html">Gallery</a>
+    <button class="icon" id="menuBtn" aria-label="Soul menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="1.3"/><circle cx="12" cy="6" r="1.3"/><circle cx="18" cy="6" r="1.3"/><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/><circle cx="6" cy="18" r="1.3"/><circle cx="12" cy="18" r="1.3"/><circle cx="18" cy="18" r="1.3"/></svg>
+    </button>
+    <button class="avatar" id="setBtn" aria-label="Start page settings" title="Settings">S</button>
+  </header>
+
+  <main class="center">
+    <h1 class="logo">Soul</h1>
+
+    <div class="searchwrap">
+      <form class="search" id="searchForm" role="search">
+        <button class="engine" id="engineBtn" type="button" aria-label="Choose search engine" aria-expanded="false">
+          <span class="mark">S</span>
+          <span class="ename" id="engLabel">DuckDuckGo</span>
+          <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <input id="q" name="q" type="search" placeholder="Search or enter an address" autocomplete="off"
+               spellcheck="false" aria-label="Search or enter an address">
+        <button class="iconbtn" id="micBtn" type="button" aria-label="Search by voice" hidden>
+          <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </button>
+        <span class="hint" aria-hidden="true">↵</span>
+        <button class="ask" id="aiBtn" type="button" title="Ask this query in an AI search engine">
+          Ask
+          <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </button>
+      </form>
+      <div class="pop" id="enginePop" hidden></div>
+    </div>
+
+    <div class="tiles" id="tiles"></div>
+
+    <div class="promo" id="promo" role="button" tabindex="0">
+      <span class="pico"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 9-9-3-3-9 9z"/><path d="M15 5l3 3"/></svg></span>
+      <span class="ptxt">Customise your start page
+        <small>Shortcuts, background image, tools</small>
+      </span>
+      <svg class="chev" viewBox="0 0 24 24" width="15" height="15"><path d="M9 6l6 6-6 6"/></svg>
+    </div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<aside class="sheet" id="menuSheet" hidden aria-label="Menu">
+  <header><b>Menu</b><button data-close aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div id="menuLinks"></div>
+  <div class="sect-title">Start page</div>
+  <button class="menu-link" id="menuShortcuts"><i>+</i>Add or edit shortcuts</button>
+  <button class="menu-link" id="menuSettings"><i>⚙</i>Settings and tools</button>
+  <p class="fine">Browser tools live in the top-right menu of the browser: ad block, reader, dark mode, Block Area, find in page, media sniffer and downloads.</p>
+</aside>
+
+<aside class="sheet" id="setSheet" hidden aria-label="Settings">
+  <header><b>Settings &amp; tools</b><button data-close aria-label="Close settings"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+
+  <div class="sect-title">Search &amp; look</div>
+  <div class="row">
+    <span class="label">Search engine<small>Used by the search bar.</small></span>
+    <select id="engine2" aria-label="Default search engine">
+      <option value="ddg">DuckDuckGo</option>
+      <option value="google">Google</option>
+      <option value="bing">Bing</option>
+      <option value="brave">Brave</option>
+    </select>
+  </div>
+  <div class="row">
+    <span class="label">Dark look<small>Off switches the page to white.</small></span>
+    <button class="switch on" id="look2" role="switch" aria-checked="true" aria-label="Dark look"></button>
+  </div>
+  <div class="row">
+    <span class="label">Background image<small>Pick any picture from your files.</small></span>
+    <span style="display:flex;gap:6px;flex:0 0 auto">
+      <button class="linkbtn" id="bgPick">Choose</button>
+      <button class="linkbtn danger" id="bgClear">Remove</button>
+    </span>
+  </div>
+  <input id="bgFile" type="file" accept="image/*" hidden>
+  <p class="status" id="bgStatus"></p>
+
+  <div class="sect-title">Shortcuts</div>
+  <button class="menu-link" id="shortcutsBtn" style="width:100%;background:var(--surface)"><i>+</i>Add, edit or remove shortcuts</button>
+
+  <div class="sect-title">Page tools</div>
+  <div class="tools">
+    <button class="tool" data-tool="reader"><i>R</i><span><b>Reader</b><small>Clean article</small></span></button>
+    <button class="tool" data-tool="find"><i>F</i><span><b>Find in page</b><small>Search text</small></span></button>
+    <button class="tool" data-tool="dark"><i>D</i><span><b>Dark page</b><small>Forced dark</small></span></button>
+    <button class="tool" data-tool="block"><i>B</i><span><b>Block Area</b><small>Hide elements</small></span></button>
+  </div>
+
+  <div class="sect-title">Downloads &amp; media</div>
+  <div class="tools">
+    <button class="tool" data-tool="downloads"><i>↓</i><span><b>Downloads</b><small>Files &amp; speed</small></span></button>
+    <button class="tool" data-tool="images"><i>I</i><span><b>Images</b><small>View / save</small></span></button>
+    <button class="tool" data-tool="imagegen"><i>G</i><span><b>Image generator</b><small>Create images</small></span></button>
+    <button class="tool" data-tool="media"><i>M</i><span><b>Media</b><small>Video &amp; audio</small></span></button>
+    <button class="tool" data-tool="bookmarks"><i>K</i><span><b>Bookmarks</b><small>Saved pages</small></span></button>
+    <button class="tool" data-tool="history"><i>H</i><span><b>History</b><small>Recent pages</small></span></button>
+    <button class="tool" data-tool="clear"><i>⌫</i><span><b>Clear data</b><small>History &amp; cache</small></span></button>
+  </div>
+  <p class="status" id="toolStatus"></p>
+
+  <div class="sect-title">Reset</div>
+  <div class="row">
+    <span class="label">Start page<small>Engine, look, background and shortcuts.</small></span>
+    <button class="linkbtn" id="resetBtn">Reset</button>
+  </div>
+</aside>
+
+<aside class="sheet" id="scSheet" hidden aria-label="Shortcuts">
+  <header><b id="scTitle">Add a shortcut</b><button data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+
+  <label class="field"><span>Name</span><input id="scName" type="text" placeholder="OSINT4ALL" autocomplete="off"></label>
+  <label class="field"><span>Address</span><input id="scUrl" type="text" placeholder="https://example.com" autocomplete="off"></label>
+
+  <div class="pick">
+    <span class="preview" id="scPreview">+</span>
+    <span class="picktxt">Use an image from your files as the icon (JPG, PNG, WebP or GIF).</span>
+    <button class="linkbtn" id="scImageBtn" type="button">Choose image</button>
+  </div>
+  <input id="scFile" type="file" accept="image/*" hidden>
+
+  <button class="save" id="scSave" type="button">Add shortcut</button>
+  <button class="linkbtn" id="scCancel" type="button" hidden style="width:100%;margin-top:8px;text-align:center">Cancel edit</button>
+  <p class="status" id="scStatus"></p>
+
+  <div class="sect-title">Your shortcuts</div>
+  <div id="scList"></div>
+</aside>
+
+<script>
+  const KEY = "soul.start";
+  const DEFAULTS = { engine: "ddg", look: "dark", bg: "", hidden: ["./osint.html","./news.html","./gallery.html","./search.html","./about.html"] };
+
+  function migrateHidden() {
+    if (localStorage.getItem(KEY + ".migrated")) return;
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY) || "{}");
+      const current = Array.isArray(raw.hidden) ? raw.hidden : [];
+      raw.hidden = [...new Set([...current, ...DEFAULTS.hidden])];
+      localStorage.setItem(KEY, JSON.stringify(raw));
+    } catch { /* ignore */ }
+    localStorage.setItem(KEY + ".migrated", "1");
+  }
+  migrateHidden();
+  const ENGINES = {
+    ddg: ["DuckDuckGo", "https://duckduckgo.com/?q="],
+    google: ["Google", "https://www.google.com/search?q="],
+    bing: ["Bing", "https://www.bing.com/search?q="],
+    brave: ["Brave", "https://search.brave.com/search?q="]
+  };
+  const FALLBACK = [
+    { title: "OSINT4ALL", url: "./osint.html" },
+    { title: "The Quiet Repair", url: "./news.html" },
+    { title: "Gallery", url: "./gallery.html" },
+    { title: "Local search", url: "./search.html" },
+    { title: "What this build does", url: "./about.html" }
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const tilesEl = $("tiles"), enginePop = $("enginePop");
+  const scrim = $("scrim"), menuSheet = $("menuSheet"), setSheet = $("setSheet"), scSheet = $("scSheet");
+  const status = (node, text, err = false) => { node.textContent = text || ""; node.classList.toggle("err", Boolean(err)); };
+
+  let state = { ...DEFAULTS };
+  try { state = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { /* ignore */ }
+
+  let editingUrl = "";
+  let pendingIcon = "";
+  let iconCleared = false;
+
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+    catch { return false; }
+  }
+  function apply() {
+    document.documentElement.dataset.look = state.look;
+    const dark = state.look === "dark";
+    $("look2").classList.toggle("on", dark);
+    $("look2").setAttribute("aria-checked", String(dark));
+    $("engine2").value = state.engine;
+    $("engLabel").textContent = (ENGINES[state.engine] || ENGINES.ddg)[0];
+    const wall = $("wall");
+    if (state.bg) {
+      wall.style.backgroundImage = 'url("' + state.bg + '")';
+      wall.hidden = false;
+      document.body.classList.add("has-wall");
+    } else {
+      wall.style.backgroundImage = "";
+      wall.hidden = true;
+      document.body.classList.remove("has-wall");
+    }
+    persist();
+  }
+
+  /* ---------- shortcuts data ---------- */
+  function readBookmarks() {
+    try {
+      const list = JSON.parse(localStorage.getItem("soul.v2.bookmarks") || "[]");
+      return Array.isArray(list) ? list.filter((b) => b && b.url) : [];
+    } catch { return []; }
+  }
+  function writeBookmarks(list) {
+    try { localStorage.setItem("soul.v2.bookmarks", JSON.stringify(list.slice(0, 60))); return true; }
+    catch { return false; }
+  }
+  function saveShortcut(item) {
+    const list = readBookmarks().filter((b) => b.url !== item.url);
+    const existing = readBookmarks().find((b) => b.url === item.url);
+    if (existing) item.at = existing.at || Date.now();
+    list.unshift(item);
+    return writeBookmarks(list);
+  }
+  function hostOf(url) {
+    if (!url || url.startsWith("./") || url.startsWith("/") || url.startsWith("#")) return "local page";
+    try { return new URL(url, location.href).host.replace(/^www\./, "") || "local page"; }
+    catch { return url; }
+  }
+  function openSmart(url) {
+    let abs;
+    try { abs = new URL(url, location.href); } catch { return; }
+    if (abs.origin === location.origin) { location.href = abs.href; return; }
+    const win = window.open(abs.href, "_blank", "noopener");
+    if (!win) location.href = abs.href;
+  }
+
+  /* ---------- image files ---------- */
+  function readImage(file, max, quality) {
+    return new Promise((resolve, reject) => {
+      if (!file) return reject(new Error("No file chosen."));
+      if (!/^image\//i.test(file.type)) return reject(new Error("That is not an image file — pick a JPG, PNG, WebP or GIF."));
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("The browser could not read that file."));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("That image could not be decoded."));
+        img.onload = () => {
+          try {
+            const side = Math.min(max, Math.max(img.width, img.height));
+            const scale = side / Math.max(img.width, img.height);
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement("canvas");
+            canvas.width = max; canvas.height = max;
+            const ctx = canvas.getContext("2d");
+            const sw = Math.min(img.width, img.height);
+            ctx.imageSmoothingQuality = "high";
+            ctx.fillStyle = "#111";
+            ctx.fillRect(0, 0, max, max);
+            const dx = (max - w) / 2, dy = (max - h) / 2;
+            ctx.drawImage(img, 0, 0, img.width, img.height, dx, dy, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          } catch (err) { reject(err); }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function readWallpaper(file) {
+    return new Promise((resolve, reject) => {
+      if (!file) return reject(new Error("No file chosen."));
+      if (!/^image\//i.test(file.type)) return reject(new Error("That is not an image file."));
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("The browser could not read that file."));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("That image could not be decoded."));
+        img.onload = () => {
+          try {
+            const maxW = 1600;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.82));
+          } catch (err) { reject(err); }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* ---------- tiles ---------- */
+  function isHidden(url) {
+    return (state.hidden || []).includes(url);
+  }
+
+  function makeTile(item) {
+    const cell = document.createElement("div");
+    cell.className = "tilecell";
+
+    const a = document.createElement("a");
+    a.className = "tile";
+    a.href = item.url;
+    a.title = (item.title || hostOf(item.url)) + " · " + hostOf(item.url);
+    const ico = document.createElement("span");
+    ico.className = "ico";
+    if (item.icon) {
+      const img = document.createElement("img");
+      img.src = item.icon;
+      img.alt = "";
+      ico.append(img);
+    } else {
+      ico.textContent = (item.title || hostOf(item.url)).trim().charAt(0).toUpperCase();
+    }
+    const lbl = document.createElement("span");
+    lbl.className = "lbl";
+    lbl.textContent = item.title || hostOf(item.url);
+    a.append(ico, lbl);
+    a.addEventListener("click", (e) => {
+      if (item.url.startsWith("./") || item.url.startsWith("/")) return;
+      e.preventDefault();
+      openSmart(item.url);
+    });
+    a.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      openShortcutSheet(item);
+    });
+    let hold = 0;
+    a.addEventListener("pointerdown", () => {
+      hold = setTimeout(() => { hold = 0; openShortcutSheet(item); }, 600);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((type) =>
+      a.addEventListener(type, () => clearTimeout(hold))
+    );
+
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "tileedit";
+    edit.title = "Edit or remove “" + (item.title || hostOf(item.url)) + "”";
+    edit.setAttribute("aria-label", "Edit shortcut");
+    edit.textContent = "✎";
+    edit.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openShortcutSheet(item);
+    });
+
+    cell.append(a, edit);
+    return cell;
+  }
+
+  function renderTiles() {
+    const stored = readBookmarks();
+    const builtins = FALLBACK.filter(
+      (f) => !isHidden(f.url) && !stored.some((b) => b.url === f.url)
+    );
+    const items = [...stored, ...builtins].slice(0, 12);
+    tilesEl.innerHTML = "";
+    items.forEach((item) => tilesEl.append(makeTile(item)));
+
+    const cell = document.createElement("div");
+    cell.className = "tilecell";
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "tile add";
+    add.innerHTML = '<span class="ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="lbl">Add shortcut</span>';
+    add.addEventListener("click", () => openShortcutSheet(null));
+    cell.append(add);
+    tilesEl.append(cell);
+  }
+
+  /* ---------- shortcut editor ---------- */
+  function resetEditor() {
+    editingUrl = "";
+    pendingIcon = "";
+    iconCleared = false;
+    $("scName").value = "";
+    $("scUrl").value = "";
+    $("scTitle").textContent = "Add a shortcut";
+    $("scSave").textContent = "Add shortcut";
+    $("scCancel").hidden = true;
+    $("scPreview").replaceChildren(document.createTextNode("+"));
+    status($("scStatus"), "");
+    renderShortcutList();
+  }
+
+  function shortcutRow(item, { builtin = false, hidden = false } = {}) {
+    const row = document.createElement("div");
+    row.className = "scrow";
+    const ico = document.createElement("span");
+    ico.className = "sico";
+    if (item.icon) { const img = document.createElement("img"); img.src = item.icon; img.alt = ""; ico.append(img); }
+    else ico.textContent = (item.title || hostOf(item.url)).trim().charAt(0).toUpperCase();
+    const meta = document.createElement("span");
+    meta.className = "smeta";
+    const b = document.createElement("b"); b.textContent = item.title || hostOf(item.url);
+    const small = document.createElement("small");
+    small.textContent = (builtin ? "built-in · " : "") + hostOf(item.url) + (hidden ? " · hidden" : "");
+    meta.append(b, small);
+
+    const edit = document.createElement("button");
+    edit.className = "linkbtn";
+    edit.type = "button";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", () => openShortcutSheet(item));
+    row.append(ico, meta, edit);
+
+    if (builtin) {
+      const toggle = document.createElement("button");
+      toggle.className = "linkbtn" + (hidden ? "" : " danger");
+      toggle.type = "button";
+      toggle.textContent = hidden ? "Show" : "Hide";
+      toggle.addEventListener("click", () => {
+        state.hidden = hidden
+          ? (state.hidden || []).filter((u) => u !== item.url)
+          : [...(state.hidden || []), item.url];
+        persist();
+        renderTiles();
+        renderShortcutList();
+        renderMenuLinks();
+        status($("scStatus"), hidden ? "Shortcut restored." : "Shortcut hidden from the start page.");
+      });
+      row.append(toggle);
+    } else {
+      const del = document.createElement("button");
+      del.className = "linkbtn danger";
+      del.type = "button";
+      del.textContent = "Remove";
+      del.addEventListener("click", () => {
+        writeBookmarks(readBookmarks().filter((b) => b.url !== item.url));
+        if (editingUrl === item.url) resetEditor();
+        renderShortcutList();
+        renderTiles();
+        status($("scStatus"), "Shortcut removed.");
+      });
+      row.append(del);
+    }
+    return row;
+  }
+
+  function renderShortcutList() {
+    const host = $("scList");
+    host.replaceChildren();
+
+    readBookmarks().slice(0, 20).forEach((item) => host.append(shortcutRow(item)));
+
+    const intro = document.createElement("p");
+    intro.className = "fine";
+    intro.textContent = "Built-in pages — tap Edit to rename, re-address or give them an icon, or Hide to drop them from the start page.";
+    host.append(intro);
+    FALLBACK.forEach((item) => host.append(shortcutRow(item, { builtin: true, hidden: isHidden(item.url) })));
+  }
+
+  function openShortcutSheet(item) {
+    resetEditor();
+    if (item) {
+      editingUrl = item.url;
+      pendingIcon = item.icon || "";
+      $("scName").value = item.title || "";
+      $("scUrl").value = item.url || "";
+      $("scTitle").textContent = "Edit shortcut";
+      $("scSave").textContent = "Save changes";
+      $("scCancel").hidden = false;
+      if (item.icon) { const img = document.createElement("img"); img.src = item.icon; img.alt = ""; $("scPreview").replaceChildren(img); }
+    }
+    openSheet(scSheet);
+  }
+
+  $("scImageBtn").addEventListener("click", () => $("scFile").click());
+  $("scFile").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    status($("scStatus"), "Reading image…");
+    try {
+      const data = await readImage(file, 160, 0.82);
+      pendingIcon = data;
+      iconCleared = false;
+      const img = document.createElement("img"); img.src = data; img.alt = "";
+      $("scPreview").replaceChildren(img);
+      status($("scStatus"), "Image ready — it will be cropped to a circle.");
+    } catch (err) {
+      status($("scStatus"), err.message || "Could not read that image.", true);
+    }
+  });
+
+  $("scSave").addEventListener("click", () => {
+    let url = $("scUrl").value.trim();
+    const name = $("scName").value.trim();
+    if (!url) { status($("scStatus"), "Add an address, for example https://example.com", true); $("scUrl").focus(); return; }
+    if (!/^https?:\/\//i.test(url) && !url.startsWith("./") && !url.startsWith("/")) url = "https://" + url;
+    const item = { url, title: name || hostOf(url), at: Date.now() };
+    if (pendingIcon) item.icon = pendingIcon;
+    if (editingUrl && editingUrl !== url) {
+      writeBookmarks(readBookmarks().filter((b) => b.url !== editingUrl));
+    }
+    if (!saveShortcut(item)) { status($("scStatus"), "That icon is too large to save — try a smaller picture.", true); return; }
+    if (FALLBACK.some((f) => f.url === url) && !isHidden(url)) {
+      state.hidden = [...(state.hidden || []), url];
+      persist();
+    }
+    const wasEditing = Boolean(editingUrl);
+    renderTiles();
+    resetEditor();
+    status($("scStatus"), wasEditing ? "Shortcut updated." : "Shortcut added.");
+    renderShortcutList();
+    renderMenuLinks();
+  });
+
+  $("scCancel").addEventListener("click", () => resetEditor());
+
+  /* ---------- search ---------- */
+  $("searchForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = $("q").value.trim();
+    if (!text) { $("q").focus(); return; }
+    const isAddress = /^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(text) && !text.includes(" ");
+    location.href = isAddress ? "https://" + text : (ENGINES[state.engine] || ENGINES.ddg)[1] + encodeURIComponent(text);
+  });
+
+  $("aiBtn").addEventListener("click", () => {
+    const text = $("q").value.trim();
+    openSmart("https://www.perplexity.ai/search?q=" + encodeURIComponent(text || "today"));
+  });
+
+  function renderEngineMenu() {
+    enginePop.innerHTML = "";
+    Object.entries(ENGINES).forEach(([key, pair]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = pair[0];
+      if (key === state.engine) b.classList.add("active");
+      b.addEventListener("click", () => { state.engine = key; apply(); enginePop.hidden = true; });
+      enginePop.append(b);
+    });
+  }
+  $("engineBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    renderEngineMenu();
+    enginePop.hidden = !enginePop.hidden;
+    $("engineBtn").setAttribute("aria-expanded", String(!enginePop.hidden));
+  });
+  document.addEventListener("click", (e) => {
+    if (enginePop.hidden || enginePop.contains(e.target) || e.target.closest("#engineBtn")) return;
+    enginePop.hidden = true;
+    $("engineBtn").setAttribute("aria-expanded", "false");
+  });
+
+  /* ---------- voice ---------- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    $("micBtn").hidden = false;
+    $("micBtn").addEventListener("click", () => {
+      const rec = new SR();
+      rec.lang = navigator.language || "en-US";
+      rec.interimResults = false;
+      rec.onresult = (event) => { $("q").value = event.results[0][0].transcript; $("searchForm").requestSubmit(); };
+      try { rec.start(); } catch { /* already running */ }
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
+    if (e.key === "/" && !typing) { e.preventDefault(); $("q").focus(); }
+    if (e.key === "Escape") { closeSheets(); enginePop.hidden = true; }
+  });
+
+  /* ---------- sheets ---------- */
+  function openSheet(sheet) { closeSheets(); sheet.hidden = false; scrim.hidden = false; }
+  function closeSheets() {
+    menuSheet.hidden = true; setSheet.hidden = true; scSheet.hidden = true; scrim.hidden = true;
+    $("menuBtn").setAttribute("aria-expanded", "false");
+  }
+  $("menuBtn").addEventListener("click", () => openSheet(menuSheet));
+  $("setBtn").addEventListener("click", () => openSheet(setSheet));
+  $("promo").addEventListener("click", () => openSheet(setSheet));
+  $("promo").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") openSheet(setSheet); });
+  $("menuSettings").addEventListener("click", () => openSheet(setSheet));
+  $("menuShortcuts").addEventListener("click", () => openShortcutSheet(null));
+  $("shortcutsBtn").addEventListener("click", () => openShortcutSheet(null));
+  scrim.addEventListener("click", closeSheets);
+  document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeSheets));
+
+  /* ---------- settings ---------- */
+  $("look2").addEventListener("click", () => { state.look = state.look === "dark" ? "light" : "dark"; apply(); });
+  $("engine2").addEventListener("change", (e) => { state.engine = e.target.value; apply(); });
+  $("resetBtn").addEventListener("click", () => {
+    state = { ...DEFAULTS };
+    apply();
+    renderTiles();
+    status($("toolStatus"), "Start page reset.");
+  });
+
+  $("bgPick").addEventListener("click", () => $("bgFile").click());
+  $("bgFile").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    status($("bgStatus"), "Processing image…");
+    try {
+      const data = await readWallpaper(file);
+      const previous = state.bg;
+      state.bg = data;
+      if (!persist()) {
+        state.bg = previous;
+        throw new Error("That picture is too large to store — try one under about 4 MB.");
+      }
+      apply();
+      status($("bgStatus"), "Background image applied.");
+    } catch (err) {
+      status($("bgStatus"), err.message || "Could not use that image.", true);
+    }
+  });
+  $("bgClear").addEventListener("click", () => {
+    state.bg = "";
+    apply();
+    status($("bgStatus"), "Background image removed.");
+  });
+
+  /* ---------- browser tools (handled by the Soul shell) ---------- */
+  function askShell(tool) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ soul: "tool", tool }, location.origin);
+        return true;
+      }
+    } catch { /* ignore */ }
+    status($("toolStatus"), "Open this page inside Soul Browser to use that tool.", true);
+    return false;
+  }
+  document.querySelectorAll("[data-tool]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (askShell(btn.dataset.tool)) status($("toolStatus"), "");
+    });
+  });
+
+  function renderMenuLinks() {
+    const host = $("menuLinks");
+    host.replaceChildren();
+    FALLBACK.forEach((item) => {
+      if (isHidden(item.url)) return;
+      const wrap = document.createElement("div");
+      wrap.style.display = "flex";
+      wrap.style.alignItems = "center";
+      wrap.style.gap = "6px";
+      const a = document.createElement("a");
+      a.className = "menu-link";
+      a.href = item.url;
+      a.style.flex = "1";
+      a.innerHTML = "<i>" + (item.title || "").charAt(0) + "</i>" + (item.title || "");
+      a.addEventListener("click", (e) => {
+        if (item.url.startsWith("./") || item.url.startsWith("/")) { e.preventDefault(); openSmart(item.url); }
+      });
+      const edit = document.createElement("button");
+      edit.className = "linkbtn";
+      edit.type = "button";
+      edit.textContent = "Edit";
+      edit.addEventListener("click", (e) => { e.preventDefault(); openShortcutSheet(item); });
+      const hide = document.createElement("button");
+      hide.className = "linkbtn danger";
+      hide.type = "button";
+      hide.textContent = "Hide";
+      hide.addEventListener("click", (e) => {
+        e.preventDefault();
+        state.hidden = [...(state.hidden || []), item.url];
+        persist();
+        renderTiles();
+        renderShortcutList();
+        renderMenuLinks();
+        status($("toolStatus"), "Link hidden from the start page.");
+      });
+      wrap.append(a, edit, hide);
+      host.append(wrap);
+    });
+    if (!host.children.length) {
+      const p = document.createElement("p");
+      p.className = "fine";
+      p.textContent = "All front-page links hidden. Restore them from Add or edit shortcuts.";
+      host.append(p);
+    }
+  }
+
+  renderTiles();
+  renderShortcutList();
+  renderMenuLinks();
+  apply();
+</script>
+</body>
+</html>

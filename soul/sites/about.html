@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What this build does — Soul Browser</title>
+<style>
+  :root{--ink:#0E1116;--soft:#48505B;--muted:#828B98;--line:#E4E7EC;--accent:#0F8F76}
+  *{box-sizing:border-box}
+  body{margin:0;background:#F8F9F8;color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:680px;margin:0 auto;padding:32px 20px 70px}
+  .brand{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:650;color:var(--muted);margin:0 0 24px}
+  .brand i{width:15px;height:15px;border-radius:5px;display:block;
+    background:conic-gradient(from 200deg,#10B394,#6F7CF6,#10B394)}
+  h1{margin:0 0 10px;font-size:27px;line-height:1.15;letter-spacing:-.03em}
+  .lede{margin:0 0 26px;font-size:14px;line-height:1.65;color:var(--soft)}
+  h2{margin:30px 0 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  ul{margin:0;padding:0;list-style:none}
+  li{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.55}
+  li i{flex:none;width:16px;height:16px;margin-top:2px;border-radius:5px;display:grid;place-items:center;
+    font-size:10px;font-style:normal;font-weight:700}
+  li i.yes{background:rgba(15,143,118,.12);color:#0B7A64}
+  li i.no{background:rgba(180,85,46,.12);color:#B4552E}
+  li b{font-weight:600}
+  li span{color:var(--soft)}
+  .foot{margin-top:30px;padding:14px 16px;border-radius:12px;background:#fff;border:1px solid var(--line);
+    font-size:12px;line-height:1.7;color:var(--soft)}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="brand"><i></i>Soul Browser · build notes</p>
+  <h1>What this build does</h1>
+  <p class="lede">Soul Browser on Android is a native shell around the system WebView. This is the web-native version of that idea: one shell, a page engine, and the same tool set — honest about where the platform stops.</p>
+
+  <h2>Running here</h2>
+  <ul>
+    <li><i class="yes">✓</i><span><b>Multi-tab engine</b> — live frames kept per tab, per-tab history with scroll restore, grid / list / simple switcher.</span></li>
+    <li><i class="yes">✓</i><span><b>Ad blocker</b> — host list plus cosmetic selectors injected on every load, with a live blocked counter.</span></li>
+    <li><i class="yes">✓</i><span><b>Block Area</b> — tap an element, it is hidden and the selector is stored per host forever.</span></li>
+    <li><i class="yes">✓</i><span><b>Reader Mode + TTS</b> — article extraction, typography controls and read-aloud.</span></li>
+    <li><i class="yes">✓</i><span><b>View Only Images</b> — native gallery of every real image on the page, with batch save.</span></li>
+    <li><i class="yes">✓</i><span><b>Forced dark, clean mode, text size, screen filter</b> — applied to the live page, not a screenshot.</span></li>
+    <li><i class="yes">✓</i><span><b>Media sniffer + parallel download</b> — video, audio and file links found on load, downloaded over parallel Range requests.</span></li>
+    <li><i class="yes">✓</i><span><b>Find in page, bookmarks, history, downloads</b> — all local, all instant.</span></li>
+    <li><i class="yes">✓</i><span><b>Private mode, app lock, user scripts</b> — with a 4-digit PIN hashed through WebCrypto.</span></li>
+    <li><i class="yes">✓</i><span><b>DNS-over-HTTPS lookup</b> — real records from Cloudflare, Quad9 or Google.</span></li>
+  </ul>
+
+  <h2>Needs native Android</h2>
+  <ul>
+    <li><i class="no">·</i><span><b>System DNS routing</b> — a web page cannot install a VpnService TUN interface. Only the lookup half is possible here.</span></li>
+    <li><i class="no">·</i><span><b>External sites</b> — most send X-Frame-Options or CSP and refuse to be embedded. Those open in a real tab instead, with the tools marked limited.</span></li>
+    <li><i class="no">·</i><span><b>Torrent client, TV casting, native PDF reader, QR camera, scrolling screenshots</b> — all are OS integrations in the original app.</span></li>
+    <li><i class="no">·</i><span><b>Keyboard learning protection</b> — belongs to the system keyboard, not to a page.</span></li>
+  </ul>
+
+  <p class="foot">Try it: open <a href="./news.html">the article</a> and toggle Dark, Reader, Block Area and Read aloud from the menu. Everything you change applies live to the page you are looking at.</p>
+</div>
+</body>
+</html>

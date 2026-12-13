@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSINT4ALL — Soul Collection</title>
+<style>
+  :root{
+    --canvas:#202124; --surface:#2A2B2E; --tile:#303134; --tile-hover:#3C4043;
+    --text:#E8EAED; --muted:#9AA0A6; --line:#3C4043;
+    --field:#101317; --field-hi:#171B20; --field-line:#2C323B; --field-line-focus:#5A6472;
+    --field-gloss:rgba(255,255,255,.05); --field-ring:rgba(255,255,255,.07);
+    --field-ink:#F2F4F6; --field-muted:#8B95A3; --field-chip:#1D2229; --field-chip-hover:#252B34;
+    --veil:rgba(28,30,33,.74); --shadow:rgba(0,0,0,.55);
+    --accent:#E8EAED;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--text);background:var(--canvas);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:900px;margin:0 auto;padding:28px 20px 70px}
+  .brand{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:650;letter-spacing:-.01em;
+    color:var(--muted);margin:0 0 26px}
+  .brand i{width:16px;height:16px;border-radius:6px;
+    background:var(--text);display:block}
+  h1{margin:0 0 10px;font-size:36px;line-height:1.08;letter-spacing:-.035em;font-weight:640}
+  h1 em{font-style:normal;color:var(--text)}
+  .lede{margin:0 0 22px;font-size:14.5px;line-height:1.65;color:var(--muted);max-width:62ch}
+  .lede a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
+  .search{position:sticky;top:0;z-index:5;padding:12px 0;background:linear-gradient(var(--canvas) 72%,rgba(32,33,36,0))}
+  .search input{width:100%;padding:14px 16px;font:inherit;font-size:15px;color:var(--text);
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;outline:none}
+  .search input:focus{border-color:var(--field-line-focus);box-shadow:0 0 0 4px var(--field-ring)}
+  .meta{margin:0 0 12px;font-size:12px;color:var(--muted)}
+  .meta b{color:var(--muted);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 26px}
+  .chips button{font:inherit;font-size:12px;font-weight:600;color:var(--muted);background:var(--surface);
+    border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+  .chips button:hover{border-color:var(--field-line-focus)}
+  .chips button.on{background:var(--text);color:var(--canvas);border-color:var(--text)}
+  section.group{margin:0 0 30px}
+  section.group h2{margin:0 0 4px;font-size:13px;font-weight:680;letter-spacing:.06em;text-transform:uppercase;color:var(--text)}
+  section.group .sub{margin:0 0 12px;font-size:12px;color:var(--muted)}
+  .links{list-style:none;margin:0;padding:0;display:grid;gap:8px;
+    grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .links a{display:block;padding:11px 13px;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s,border-color .12s}
+  .links a:hover{transform:translateY(-1px);border-color:var(--field-line-focus);box-shadow:0 12px 26px -22px rgba(14,17,22,.55)}
+  .links b{display:block;font-size:13px;font-weight:600;line-height:1.35;margin-bottom:2px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .links span{display:block;font-size:11.5px;color:var(--muted)}
+  .empty{padding:26px;text-align:center;font-size:13.5px;color:var(--muted);background:var(--surface);
+    border:1px dashed var(--line);border-radius:14px}
+  .note{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.7}
+  .note b{color:var(--muted);font-weight:600}
+  .finder{display:flex;gap:8px;margin:0 0 10px}
+  .finder input{flex:1;min-width:0;padding:15px 16px;font:inherit;font-size:15px;color:var(--field-ink);
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;outline:none}
+  .finder input::placeholder{color:#98A1AC}
+  .finder input:focus{border-color:#39424F;box-shadow:0 0 0 4px rgba(14,17,22,.1)}
+  .finder button{padding:0 18px;border-radius:14px;background:var(--text);color:var(--canvas);
+    font:inherit;font-size:13.5px;font-weight:650;border:1px solid var(--line);cursor:pointer}
+  .finder button:hover{opacity:.88}
+  .quick{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 4px}
+  .quick button{font:inherit;font-size:12px;font-weight:600;color:var(--muted);background:var(--surface);
+    border:1px solid var(--line);border-radius:9px;padding:8px 11px;cursor:pointer}
+  .quick button:hover:not(:disabled){border-color:#C9D0D8;color:var(--text)}
+  .quick button:disabled{opacity:.45;cursor:default}
+  .qhint{margin:0 0 10px;font-size:12px;color:var(--text);min-height:16px}
+  .links a.can-search{border-color:var(--field-line-focus);background:var(--surface)}
+  .links a.can-search span::after{content:" · ↵ results";color:var(--text);font-weight:600}
+  @media(max-width:560px){h1{font-size:30px}.links{grid-template-columns:1fr}.finder button{padding:0 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="brand"><i></i>Soul · Collection</p>
+  <h1>OSINT4ALL</h1>
+  <p class="lede">The whole <a href="https://start.me/p/L1rEYQ/osint4all" target="_blank" rel="noopener">start.me/p/L1rEYQ/osint4all</a> page, copied into your browser so it opens instantly and works offline. Every link opens in a new browser tab.</p>
+
+  <form class="finder" id="finder" role="search">
+    <input id="query" type="search" placeholder="Search images, video, tech, people, maps…" autocomplete="off" spellcheck="false">
+    <button type="submit">Search</button>
+  </form>
+  <div class="quick" id="quick"></div>
+  <p class="qhint" id="qhint"></p>
+
+  <div class="search"><input id="q" type="search" placeholder="Filter the links — “map”, “people”, “cse”, “sms”…" autocomplete="off" spellcheck="false"></div>
+  <p class="meta" id="meta"></p>
+  <div class="chips" id="chips"></div>
+  <main id="groups"></main>
+
+  <p class="note">
+    <b>Source:</b> the first eight collections are mirrored link-for-link from the public OSINT4ALL page (captured 2 Dec 2026). The <b>AI</b>, <b>Images &amp; video</b> and <b>Technology &amp; research</b> groups at the end are added by Soul and clearly marked — they are not part of OSINT4ALL.
+    <b>Search:</b> the top box sends your query to the engine you pick (Google, Google Images, Bing Images, Yandex Images, YouTube, GitHub, Stack Overflow, Scholar). Below it, every card with a “↵ results” note opens that site's own results for the same query; the filter box only filters this list.
+  </p>
+</div>
+
+<script>
+const DATA = [
+  { name: "Unified search", note: "One box, many sources", links: [
+    ["IntelTechniques OSINT","https://inteltechniques.com/tools/"],
+    ["SynapsInt","https://synapsint.com/"],
+    ["InfoTracer","https://infotracer.com/"],
+    ["MetaDefender","https://metadefender.opswat.com/"],
+    ["Username Search","https://usersearch.org/"],
+    ["SpyTox","https://www.spytox.com/"],
+    ["Effect Group","https://effectgroup.io/"],
+    ["osrframework","https://pypi.org/project/osrframework/"],
+    ["Google Custom Search","https://cse.google.com/cse?cx=017648920863780530960:lddgpbzqgoi"],
+    ["OSINT Search Engine","https://cse.google.com/cse/publicurl?cx=006290531980334157382:qcaf4enph7i"],
+    ["LinkScope","https://github.com/AccentuSoft/LinkScope_Client"],
+    ["IOA","https://www.io-archive.org/"],
+    ["Criminal IP","https://www.criminalip.io/"]
+  ]},
+  { name: "Search engines", note: "General, private and niche engines", links: [
+    ["IntelTechniques Search Engine","https://inteltechniques.com/tools/Search.html"],
+    ["Google Advanced Search","https://www.google.com/advanced_search"],
+    ["Searx","https://searx.info/"],
+    ["Bing","https://www.bing.com/"],
+    ["Yandex","https://yandex.com/"],
+    ["MetaGer: Privacy Protected Search","https://metager3.de/en/"],
+    ["Duck Duck Go","https://duckduckgo.com/"],
+    ["Search Engines Index","https://www.searchenginesindex.com/"],
+    ["carrot2","https://search.carrot2.org/#/search/web"],
+    ["Qwant","https://www.qwant.com/"],
+    ["Startpage","https://startpage.com/"],
+    ["Mailing List Search","https://cse.google.com/cse/publicurl?cx=013991603413798772546:sipriovnbxq"],
+    ["swisscows","https://swisscows.com/"],
+    ["Crossref","https://search.crossref.org/"],
+    ["Brave Search","https://search.brave.com/"],
+    ["Mojeek","https://www.mojeek.com/"],
+    ["Yahoo Search","https://search.yahoo.com/"],
+    ["Baidu","https://www.baidu.com/"],
+    ["Ecosia","https://www.ecosia.org/"],
+    ["Dogpile","https://www.dogpile.com/"],
+    ["Zoo Search","https://www.metacrawler.com/"],
+    ["App Store and iTunes search engine","https://fnd.io/"],
+    ["Ask","https://www.search.ask.com/"],
+    ["ZorexEye","http://zorexeye.com/"],
+    ["Yassen.com","http://yassen.com/"],
+    ["Flippity","https://www.flippity.com/"],
+    ["keys.openpgp.org","https://keys.openpgp.org/"],
+    ["MIT PGP Key Server","https://pgp.mit.edu/"],
+    ["Ipse.io","https://www.ipse.io/"],
+    ["Ipfs-search.com","https://ipfs-search.com/#/search"],
+    ["Debate.cards","http://debate.cards/"],
+    ["Argumentsearch.com","http://argumentsearch.com/"],
+    ["Meganzsearch.com","https://www.meganzsearch.com/"],
+    ["Engine.presearch.org","https://engine.presearch.org/"],
+    ["Blockscan.com","https://blockscan.com/"],
+    ["Publc.com","https://publc.com/"],
+    ["GoPit Search Engine","https://www.gopit.com/socialsearch/index.php?type=Social"],
+    ["The best document search engine","http://www.doc-txt.com/"],
+    ["CachedViews.com","https://cachedviews.com/"],
+    ["MAC Address Lookup","https://maclookup.app/"],
+    ["sploitus","https://sploitus.com/"],
+    ["Vulmon","https://vulmon.com/"],
+    ["Vulnerability & Exploit Database","https://www.rapid7.com/db/"],
+    ["Recon","http://recon222tttn4ob7ujdhbn3s4gjre7netvzybuvbq2bcqwltkiqinhad.onion.pet/"],
+    ["Google & Bing","https://one-plus.github.io/GoogleBing"],
+    ["Bookmarks","https://one-plus.github.io/Bookmarks"],
+    ["Boardreader - Forum Search","https://boardreader.com/"],
+    ["Libgen.rs","http://libgen.rs/"],
+    ["Stacksearch","https://stacksear.ch/"],
+    ["SearchTempest","https://www.searchtempest.com/"],
+    ["2lingual","https://2lingual.com/"],
+    ["SEQE - Search Engines Query Engine","https://seqe.me/"],
+    ["Milled","https://milled.com/search"],
+    ["btdig","https://btdig.com/"],
+    ["Osint Open Source Projects","https://awesomeopensource.com/projects/osint"],
+    ["Monster Crawler Search","http://monstercrawler.com/"],
+    ["Arabo.com","http://arabo.com/"],
+    ["Google Scholar","https://scholar.google.com/"],
+    ["Million Short","https://millionshort.com/"],
+    ["BeVigil","https://bevigil.com/"],
+    ["WordPress.com","https://en.search.wordpress.com/"],
+    ["Octosearch.dootech.com","https://octosearch.dootech.com/"],
+    ["Search craigslist","http://searchcraigslist.org/"],
+    ["Public AWS S3 & Azure Search","https://buckets.grayhatwarfare.com/"],
+    ["Public Buckets","https://osint.sh/buckets/"],
+    ["URL Shorteners Search","https://shorteners.grayhatwarfare.com/"],
+    ["Mywoodle.com","https://mywoodle.com/"],
+    ["Search Atlas","https://searchatlas.org/"],
+    ["Stack Overflow profiles","https://recruitin.net/stackoverflow.php"],
+    ["Binparcel.com","https://binparcel.com/"]
+  ]},
+  { name: "Google CSE", note: "Custom search engines", links: [
+    ["Homepage Search Engine","https://cse.google.com/cse?cx=005797772976587943970:3tu7im1-rdg#gsc.tab=0"],
+    ["Amazon Cloud Search Engine","https://cse.google.com/cse?cx=005797772976587943970:g-6ohngosio#gsc.tab=0"],
+    ["Google CSE instances","https://cse.google.com/cse?cx=009462381166450434430:vggeu3dhhgg#gsc.tab=0"],
+    ["Robots.txt Search Engine","https://cse.google.com/cse?cx=013991603413798772546:zu7epjqvunu"],
+    ["Short URL Search Engine","https://cse.google.com/cse?cx=017261104271573007538:magh-vr6t6g#gsc.tab=0"],
+    ["Wikispaces Search Engine","https://cse.google.com/cse/publicurl?cx=005797772976587943970:afbre9pr2ly"],
+    ["Dog Bites Search Engine","https://cse.google.com/cse?cx=partner-pub-8216357153102971:3267723418"],
+    ["Google Domain Hacker","https://cse.google.com/cse/publicurl?cx=005797772976587943970:ca2hiy6hmri"],
+    ["Google Drive Folder Search","https://cse.google.com/cse/publicurl?cx=013991603413798772546:nwzqlcysx_w"],
+    ["Chrome Extension Archive","https://cse.google.com/cse/publicurl?cx=000501358716561852263:h-5uyshsclq"],
+    ["Github with Awesome-List","https://cse.google.com/cse/publicurl?cx=017261104271573007538:fqn_jyftcdq"],
+    ["Better Chrome Web Store","https://cse.google.com/cse/publicurl?cx=006205189065513216365:pn3lumi80ne"],
+    ["App Store Custom Search","https://cse.google.com/cse/publicurl?cx=006205189065513216365:aqogom-kfne"],
+    ["*.Google.com Hack Attack","https://cse.google.com/cse/publicurl?cx=017648920863780530960:lddgpbzqgoi"],
+    ["Search by FileType","https://cse.google.com/cse/publicurl?cx=013991603413798772546:mu-oio3a980"],
+    ["Search Engine Finder","https://cse.google.com/cse?cx=016621447308871563343:nyvaorurd5l"],
+    ["Mindmap Search Engine","http://cse.google.com/cse?cx=013991603413798772546:gj6rx9spox8#gsc.tab=0"],
+    ["Slack/Discord/Zoom Invites","https://cse.google.com/cse?cx=8e26eca532ec2cba3"],
+    ["Cloud Bucket Search Engine","https://cse.google.com/cse?cx=d80f8518b11b1438e"]
+  ]},
+  { name: "Maps", note: "Live maps, imagery and conflict maps", links: [
+    ["Google Maps","https://www.google.com/maps"],
+    ["Bing Maps","https://www.bing.com/maps"],
+    ["Yandex.Maps","https://yandex.com/maps/"],
+    ["Generate a panorama","https://www.udeuschle.de/panoramas/makepanoramas_en.htm"],
+    ["Mapillary","https://www.mapillary.com/app/"],
+    ["Geonarra.com","https://www.geonarra.com/"],
+    ["Waze","https://www.waze.com/live-map"],
+    ["Baidu Maps","https://map.baidu.com/"],
+    ["DigitalGlobe","https://discover.digitalglobe.com/"],
+    ["MapQuest","https://www.mapquest.com/"],
+    ["OpenStreetMap","https://www.openstreetmap.org/"],
+    ["Descartes Labs","https://maps.descarteslabs.com/"],
+    ["ArcGIS Wildfire Map","https://www.arcgis.com/home/webmap/viewer.html?webmap=df8bcc10430f48878b01c96e907a1fc3#!"],
+    ["Living Atlas of the World","https://livingatlas.arcgis.com/en/browse/"],
+    ["FIRMS","https://firms.modaps.eosdis.nasa.gov/map/"],
+    ["COVID-19 Map","https://coronavirus.jhu.edu/map.html"],
+    ["Ukraine Interactive map","https://liveuamap.com/"],
+    ["Satellites.pro","https://satellites.pro/"],
+    ["Military bases around the world","https://umap.openstreetmap.fr/en/map/military-bases-around-the-world_510207"],
+    ["Wikimapia","http://wikimapia.org/"],
+    ["Map of Syrian Civil War","https://syria.liveuamap.com/"],
+    ["Radio Garden","http://radio.garden/search"],
+    ["Windy webcams","https://www.windy.com/-Webcams/webcams"],
+    ["Gpx File Editor","https://gpx.studio/"],
+    ["OALLEY","https://www.oalley.net/app/"],
+    ["ArcGIS public fiddles","https://jsfiddle.net/user/fgdc_gp_demos/fiddles/"],
+    ["KartaView","https://kartaview.org/map/"],
+    ["Google Map Search Engine","https://cse.google.com/cse?cx=013991603413798772546:mofb1uoaebi"],
+    ["Power Plants in the US","https://www.arcgis.com/apps/dashboards/201fc98c0d74482d8b3acb0c4cc47f16"],
+    ["UK Onshore Oil and Gas","https://www.arcgis.com/apps/webappviewer/index.html?id=29c31fa4b00248418e545d222e57ddaa"],
+    ["Walmart Store Status","https://www.arcgis.com/apps/dashboards/4e573c79e1224081805165d25b4f33c7"],
+    ["MODIS Wildfire","https://www.arcgis.com/apps/dashboards/bf5df3a49a624521844a2e5e1ec7df05"],
+    ["Earthquake Watch","https://www.arcgis.com/apps/dashboards/c8af9c5411814584b460cc87cb7c3780"],
+    ["InciWeb","https://inciweb.nwcg.gov/"],
+    ["Earth","https://earth.nullschool.net/#current"],
+    ["US Labor Strike Map","https://www.google.com/maps/d/viewer?mid=1hE1nDR-Ff_sVgOS67IteJSxGZlvqIP3k"],
+    ["Active Agency Map","https://www.google.com/maps/d/viewer?mid=1eYVDPh5itXq5acDT9b0BVeQwmESBa4cB"],
+    ["Ontario GiveSendGo Donors","https://www.google.com/maps/d/viewer?mid=1heAgrb9bDuk287yqseyvhZ7-U_kz64hM"],
+    ["Live-action-map.com","https://www.live-action-map.com/"],
+    ["awesome-maps-ukraine","https://github.com/Symbian9/awesome-maps-ukraine"],
+    ["Допомога","https://dopomoha.pl/"],
+    ["Ukraine Live Cams","https://nagix.github.io/ukraine-livecams"],
+    ["Ukraine War Map/Heatmap","https://ruarq.github.io/ukraine-war-heatmap"],
+    ["London Underground live map","https://traintimes.org.uk/map/tube/"],
+    ["Livecorona.co.kr","https://livecorona.co.kr/"],
+    ["TfL JamCams","https://www.tfljamcams.net/"],
+    ["Cesium Stories","https://cesium.com/ion/stories/viewer/?id=8be6f99c-0d4c-46ce-91a3-313e3cac62fe"]
+  ]},
+  { name: "Geo", note: "Geospatial data and geolocation", links: [
+    ["GEOINT","https://start.me/p/W1kDAj/geoint"],
+    ["GeoNames","https://www.geonames.org/"],
+    ["Geoseer.net","https://www.geoseer.net/"],
+    ["GeoINT Search","https://cse.google.com/cse?cx=015328649639895072395:sbv3zyxzmji#gsc.tab=0"],
+    ["GeoIP Tracker tool","https://shadowcrypt.net/tools/geoip"],
+    ["Earth Engine Dataset","https://developers.google.com/earth-engine/datasets/"],
+    ["GeoPlatform Portal","https://www.geoplatform.gov/"],
+    ["Inspire-geoportal.eu","http://www.inspire-geoportal.eu/"],
+    ["FAO Map Catalog","https://data.apps.fao.org/map/catalog/srv/eng/catalog.search#/home"],
+    ["UNEP datacore","https://datacore-gn.unepgrid.ch/"],
+    ["ISRIC Data Hub","https://data.isric.org/geonetwork/srv/eng/catalog.search#/home"],
+    ["geocreepy","http://www.geocreepy.com/"],
+    ["US Crisis Monitor","https://acleddata.com/special-projects/us-crisis-monitor/"],
+    ["Toronto Live","https://apps.esri.ca/torontolive/"],
+    ["Residential Fire Fatalities in Indiana","https://www.arcgis.com/apps/dashboards/4d1289ab105145a1b1f80c1ad3cf19fb"],
+    ["geoprotests API","https://rapidapi.com/gisfromscratch/api/geoprotests/"],
+    ["geoint-py","https://github.com/gisfromscratch/geoint-py"],
+    ["geoclustering","https://pypi.org/project/geoclustering/"]
+  ]},
+  { name: "People", note: "People and identity search", links: [
+    ["IDCrawl","https://www.idcrawl.com/"],
+    ["WebMii","https://webmii.com/"],
+    ["IntelX person tools","https://intelx.io/tools?tab=person"],
+    ["TruePeopleSearch","https://www.truepeoplesearch.com/"],
+    ["Free People Search","https://www.peoplefinder.com/"],
+    ["fastpeoplesearch","https://fastpeoplesearch.com/"],
+    ["Yandex People Search","https://yandex.ru/people"],
+    ["FamilyTree","https://www.familytreenow.com/"],
+    ["itools People Search","http://itools.com/search/people-search"],
+    ["People Search Engine","https://cse.google.com/cse?cx=14db36e158cd791c0"],
+    ["Dating Sites Search Engine","https://cse.google.com/cse?cx=c7b340447e1e12653"],
+    ["192","https://www.192.com/"],
+    ["Infobel International","https://www.infobel.com/"],
+    ["People search Tool","https://www.aware-online.com/en/osint-tools/people-search-tool/"],
+    ["PeekYou","https://www.peekyou.com/"],
+    ["White Pages","https://www.whitepages.com/"],
+    ["New Canada 411","https://www.canada411.ca/"],
+    ["411","http://411.com/"],
+    ["TruthFinder","https://www.truthfinder.com/"],
+    ["zaba search","https://www.zabasearch.com/"],
+    ["Thats them","https://thatsthem.com/"],
+    ["Radaris","https://radaris.com/"],
+    ["Yasni","http://www.yasni.com/"],
+    ["Gofindwho.com","https://gofindwho.com/"],
+    ["xlek","https://xlek.com/"],
+    ["Ufind.name","https://ufind.name/"]
+  ]},
+  { name: "ID generator", note: "Test identities and document numbers", links: [
+    ["Username Generator","https://www.lastpass.com/features/username-generator"],
+    ["Fake Name Generator","https://www.fakenamegenerator.com/"],
+    ["Resume Generator","https://thisresumedoesnotexist.com/"],
+    ["International Name Generator","https://www.behindthename.com/random/"],
+    ["Windows Phone IMEI Generator","https://wpimeigenerator.github.io/"],
+    ["IMEI Number Generator","https://dyrk.org/tools/imei/"],
+    ["US SSN / DL / State ID / Passport","https://www.elfqrin.com/usssndriverlicenseidgen.php"],
+    ["Washington State DL Generator","https://mmarvick.github.io/wa-drivers-license/"],
+    ["Fake Drivers License Generator","https://fakeinfo.net/drivers-license-generator"],
+    ["This Rental Does Not Exist","https://thisrentaldoesnotexist.com/"],
+    ["Face Photo Generator","https://thispersondoesnotexist.com/"],
+    ["Random Face Generator","https://fakeinfo.net/random-face-generator"],
+    ["Credit Card Generator","https://www.fakenamegenerator.com/credit-card-validator.php"],
+    ["PIC/CIC Code Database","https://www.allredtech.com/"],
+    ["SIN Generator","https://www.fakenamegenerator.com/social-insurance-number.php"],
+    ["ABA Generator","https://www.fakenamegenerator.com/aba-validator.php"],
+    ["VIN Generator","https://www.fakenamegenerator.com/vehicle-identification-number.php"],
+    ["NINO Generator","https://www.fakenamegenerator.com/national-insurance-number.php"],
+    ["SSN Generator","https://www.fakenamegenerator.com/social-security-number.php"],
+    ["IID Generator","https://georgybu.github.io/IID_Generator/"],
+    ["GUID/UUID generator","https://richardkundl.github.io/shortguid/"],
+    ["Nano ID CC","https://zelark.github.io/nano-id-cc/"],
+    ["Generate SA ID Numbers","https://chris927.github.io/generate-sa-idnumbers/"],
+    ["Decoding Social Security Numbers","https://stevemorse.org/ssn/ssn.html"],
+    ["Decoding Driver's License Numbers","https://stevemorse.org/dl/dl.html"],
+    ["Dating Profile Generator","https://www.dating-profile-generator.org.uk/"],
+    ["Fake Identity Random Name","https://www.elfqrin.com/fakeid.php"],
+    ["Fake Company Name Generator","https://fakeinfo.net/company-name-generator"],
+    ["Twitter Profile Generator","https://fakeinfo.net/fake-twitter-profile-generator"],
+    ["Fake TikTok Profile Generator","https://fakeinfo.net/fake-tiktok-profile-gererator"],
+    ["Fake Youtube Channel Generator","https://fakeinfo.net/fake-youtube-channel-generator"],
+    ["Resume Builder","https://vinaysomawat.github.io/Resume-Builder/"],
+    ["Fake Generator Tools","https://fauxid.com/tools"]
+  ]},
+  { name: "Throwaway contact", note: "Burner numbers, mail and fax", links: [
+    ["Onlinesim.net","https://onlinesim.net/"],
+    ["DoNotPay","https://donotpay.com/learn/temporary-phone-number/"],
+    ["VoIP Guide: VoIPSuite","https://inteltechniques.com/voip.suite.html"],
+    ["Twilio CLI Guide","https://inteltechniques.com/voip.twilio.cli.html"],
+    ["10minutemail.com","https://10minutemail.com/"],
+    ["AnonAddy","https://anonaddy.com/"],
+    ["SimpleLogin","https://simplelogin.io/"],
+    ["MailDrop","https://maildrop.cc/"],
+    ["Send text free","https://globfone.com/send-text/"],
+    ["SendaText","https://www.sendatext.co/"],
+    ["Free Fax","https://faxzero.com/"],
+    ["Receive SMS Online","https://hs3x.com/"],
+    ["Receive SMS Online for FREE","http://freesmsverification.com/"],
+    ["Smstome.com","https://smstome.com/"],
+    ["Amazon SNS","https://aws.amazon.com/sns/"],
+    ["Twilio","https://www.twilio.com/"],
+    ["One-time Mobile by @OsintStash","https://threader.app/thread/1199785692274077696"]
+  ]},
+  { name: "AI", note: "Added separately — not part of the OSINT4ALL page", links: [
+    ["ChatGPT","https://chatgpt.com/"],
+    ["Claude","https://claude.ai/"],
+    ["Google Gemini","https://gemini.google.com/"],
+    ["Perplexity","https://www.perplexity.ai/"],
+    ["Microsoft Copilot","https://copilot.microsoft.com/"],
+    ["Mistral Le Chat","https://chat.mistral.ai/"],
+    ["Grok","https://grok.com/"],
+    ["Hugging Face","https://huggingface.co/"],
+    ["NotebookLM","https://notebooklm.google.com/"],
+    ["Ollama","https://ollama.com/"],
+    ["LM Studio","https://lmstudio.ai/"],
+    ["Open WebUI","https://openwebui.com/"],
+    ["Civitai","https://civitai.com/"],
+    ["ElevenLabs","https://elevenlabs.io/"],
+    ["Suno","https://suno.com/"],
+    ["Midjourney","https://www.midjourney.com/"]
+  ]},
+  { name: "Images & video", note: "Added by Soul — every card runs your query", links: [
+    ["Google Images","https://images.google.com/","https://www.google.com/search?tbm=isch&q="],
+    ["Bing Images","https://www.bing.com/images","https://www.bing.com/images/search?q="],
+    ["Yandex Images","https://yandex.com/images/","https://yandex.com/images/search?text="],
+    ["DuckDuckGo Images","https://duckduckgo.com/?ia=images","https://duckduckgo.com/?ia=images&q="],
+    ["Openverse (free images)","https://openverse.org/","https://openverse.org/search/image?q="],
+    ["Wikimedia Commons","https://commons.wikimedia.org/","https://commons.wikimedia.org/w/index.php?search="],
+    ["TinEye (reverse image)","https://tineye.com/"],
+    ["Google Lens (reverse image)","https://lens.google.com/"],
+    ["YouTube","https://www.youtube.com/","https://www.youtube.com/results?search_query="],
+    ["Vimeo","https://vimeo.com/","https://vimeo.com/search?q="],
+    ["Dailymotion","https://www.dailymotion.com/","https://www.dailymotion.com/search/"],
+    ["Internet Archive","https://archive.org/","https://archive.org/search?query="]
+  ]},
+  { name: "Technology & research", note: "Added by Soul — code, docs, papers, exploits", links: [
+    ["GitHub code search","https://github.com/","https://github.com/search?q="],
+    ["Stack Overflow","https://stackoverflow.com/","https://stackoverflow.com/search?q="],
+    ["MDN Web Docs","https://developer.mozilla.org/","https://developer.mozilla.org/en-US/search?q="],
+    ["npm registry","https://www.npmjs.com/","https://www.npmjs.com/search?q="],
+    ["PyPI","https://pypi.org/","https://pypi.org/search/?q="],
+    ["arXiv","https://arxiv.org/","https://arxiv.org/search/?query="],
+    ["Google Scholar","https://scholar.google.com/","https://scholar.google.com/scholar?q="],
+    ["Hacker News (Algolia)","https://hn.algolia.com/","https://hn.algolia.com/?q="],
+    ["Sploitus (exploits)","https://sploitus.com/","https://sploitus.com/?query="],
+    ["CVE search","https://www.cve.org/","https://www.cve.org/CVERecord/SearchResults?query="],
+    ["Hugging Face models","https://huggingface.co/","https://huggingface.co/models?search="],
+    ["Reddit","https://www.reddit.com/","https://www.reddit.com/search/?q="]
+  ]}
+];
+
+const groupsEl = document.getElementById("groups");
+const chipsEl = document.getElementById("chips");
+const qEl = document.getElementById("q");
+const queryEl = document.getElementById("query");
+const quickEl = document.getElementById("quick");
+const qhintEl = document.getElementById("qhint");
+const metaEl = document.getElementById("meta");
+const total = DATA.reduce((n, g) => n + g.links.length, 0);
+let active = "ALL";
+
+/* Engines that accept the query straight in a URL, so a click is a real search. */
+const QUICK = [
+  ["Google", "https://www.google.com/search?q="],
+  ["Google Images", "https://www.google.com/search?tbm=isch&q="],
+  ["Bing Images", "https://www.bing.com/images/search?q="],
+  ["Yandex Images", "https://yandex.com/images/search?text="],
+  ["YouTube", "https://www.youtube.com/results?search_query="],
+  ["GitHub", "https://github.com/search?q="],
+  ["Stack Overflow", "https://stackoverflow.com/search?q="],
+  ["Google Scholar", "https://scholar.google.com/scholar?q="]
+];
+
+const HOST_SEARCH = {
+  "google.com": "https://www.google.com/search?q=",
+  "bing.com": "https://www.bing.com/search?q=",
+  "duckduckgo.com": "https://duckduckgo.com/?q=",
+  "yandex.com": "https://yandex.com/search/?text=",
+  "search.brave.com": "https://search.brave.com/search?q=",
+  "startpage.com": "https://www.startpage.com/sp/search?query=",
+  "mojeek.com": "https://www.mojeek.com/search?q=",
+  "qwant.com": "https://www.qwant.com/?q=",
+  "ecosia.org": "https://www.ecosia.org/search?q=",
+  "search.yahoo.com": "https://search.yahoo.com/search?p=",
+  "baidu.com": "https://www.baidu.com/s?wd=",
+  "swisscows.com": "https://swisscows.com/en/web?query=",
+  "scholar.google.com": "https://scholar.google.com/scholar?q=",
+  "github.com": "https://github.com/search?q=",
+  "stackoverflow.com": "https://stackoverflow.com/search?q=",
+  "developer.mozilla.org": "https://developer.mozilla.org/en-US/search?q=",
+  "npmjs.com": "https://www.npmjs.com/search?q=",
+  "pypi.org": "https://pypi.org/search/?q=",
+  "arxiv.org": "https://arxiv.org/search/?query=",
+  "hn.algolia.com": "https://hn.algolia.com/?q=",
+  "sploitus.com": "https://sploitus.com/?query=",
+  "cve.org": "https://www.cve.org/CVERecord/SearchResults?query=",
+  "huggingface.co": "https://huggingface.co/models?search=",
+  "reddit.com": "https://www.reddit.com/search/?q=",
+  "youtube.com": "https://www.youtube.com/results?search_query=",
+  "vimeo.com": "https://vimeo.com/search?q=",
+  "dailymotion.com": "https://www.dailymotion.com/search/",
+  "archive.org": "https://archive.org/search?query=",
+  "openverse.org": "https://openverse.org/search/image?q=",
+  "commons.wikimedia.org": "https://commons.wikimedia.org/w/index.php?search=",
+  "perplexity.ai": "https://www.perplexity.ai/search?q=",
+  "chatgpt.com": "https://chatgpt.com/?q=",
+  "milled.com": "https://milled.com/search?q=",
+  "btdig.com": "https://btdig.com/search?q=",
+  "libgen.rs": "https://libgen.rs/search.php?req="
+};
+
+function hostOf(u) { try { return new URL(u).host.replace(/^www\./, ""); } catch { return u; } }
+
+function tplFor(url) {
+  const host = hostOf(url);
+  const keys = Object.keys(HOST_SEARCH).sort((a, b) => b.length - a.length);
+  for (const key of keys) {
+    if (host === key || host.endsWith("." + key)) return HOST_SEARCH[key];
+  }
+  return "";
+}
+
+function currentQuery() {
+  return queryEl.value.trim();
+}
+
+function updateQueryLinks() {
+  const q = currentQuery();
+  groupsEl.querySelectorAll("a[data-url]").forEach((a) => {
+    const tpl = a.dataset.tpl;
+    if (q && tpl) {
+      a.href = tpl + encodeURIComponent(q);
+      a.title = "Search “" + q + "” on " + a.dataset.host;
+      a.classList.add("can-search");
+    } else {
+      a.href = a.dataset.url;
+      a.title = a.dataset.url;
+      a.classList.remove("can-search");
+    }
+  });
+  quickEl.querySelectorAll("button").forEach((b) => {
+    b.disabled = !q;
+    b.title = q ? "Search “" + q + "” on " + b.dataset.name : "Type a query first";
+  });
+  qhintEl.textContent = q ? "Cards now open “" + q + "” results directly on that site." : "Type a query, then pick an engine or any card below.";
+}
+
+function bridgeWindow(url) {
+  const win = window.open(url, "_blank", "noopener");
+  if (!win) location.href = url;
+}
+
+function render() {
+  const frag = document.createDocumentFragment();
+  DATA.forEach((group) => {
+    const section = document.createElement("section");
+    section.className = "group";
+    section.dataset.group = group.name;
+    section.innerHTML = '<h2></h2><p class="sub"></p><ul class="links"></ul>';
+    section.querySelector("h2").textContent = group.name;
+    section.querySelector(".sub").textContent = group.note + " · " + group.links.length + " links";
+    const list = section.querySelector("ul");
+    group.links.forEach(([label, url, tpl]) => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.dataset.url = url;
+      a.dataset.host = hostOf(url);
+      a.dataset.tpl = tpl || tplFor(url);
+      a.dataset.search = (group.name + " " + label + " " + url).toLowerCase();
+      a.innerHTML = "<b></b><span></span>";
+      a.querySelector("b").textContent = label;
+      a.querySelector("b").title = label;
+      a.querySelector("span").textContent = hostOf(url);
+      li.append(a);
+      list.append(li);
+    });
+    frag.append(section);
+  });
+  groupsEl.append(frag);
+
+  ["ALL", ...DATA.map((g) => g.name)].forEach((name) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = name === "ALL" ? "All " + total : name;
+    b.dataset.group = name;
+    if (name === active) b.classList.add("on");
+    b.addEventListener("click", () => {
+      active = name;
+      chipsEl.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      apply();
+    });
+    chipsEl.append(b);
+  });
+
+  QUICK.forEach(([name, tpl]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = name;
+    b.dataset.name = name;
+    b.disabled = true;
+    b.addEventListener("click", () => {
+      const q = currentQuery();
+      if (q) bridgeWindow(tpl + encodeURIComponent(q));
+      else queryEl.focus();
+    });
+    quickEl.append(b);
+  });
+
+  apply();
+  updateQueryLinks();
+}
+
+function apply() {
+  const q = qEl.value.trim().toLowerCase();
+  let shown = 0;
+  let empty = true;
+  groupsEl.querySelectorAll("section.group").forEach((section) => {
+    const name = section.dataset.group;
+    let groupShown = 0;
+    section.querySelectorAll("a").forEach((a) => {
+      const okGroup = active === "ALL" || active === name;
+      const okQuery = !q || a.dataset.search.includes(q);
+      const show = okGroup && okQuery;
+      a.parentElement.hidden = !show;
+      if (show) groupShown++;
+    });
+    section.hidden = groupShown === 0;
+    if (groupShown > 0) empty = false;
+    shown += groupShown;
+  });
+
+  let emptyEl = groupsEl.querySelector(".empty");
+  if (empty && !emptyEl) {
+    emptyEl = document.createElement("p");
+    emptyEl.className = "empty";
+    emptyEl.textContent = "No links match that filter.";
+    groupsEl.append(emptyEl);
+  } else if (!empty && emptyEl) {
+    emptyEl.remove();
+  }
+  metaEl.innerHTML = "<b>" + shown + "</b> of " + total + " links · " + DATA.length + " collections";
+}
+
+qEl.addEventListener("input", apply);
+queryEl.addEventListener("input", updateQueryLinks);
+document.getElementById("finder").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const q = currentQuery();
+  if (!q) { queryEl.focus(); return; }
+  bridgeWindow(QUICK[0][1] + encodeURIComponent(q));
+});
+render();
+</script>
+</body>
+</html>

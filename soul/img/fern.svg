@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0F1E18"/>
+      <stop offset="1" stop-color="#25412F"/>
+    </linearGradient>
+    <linearGradient id="leaf1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5E9E6B"/>
+      <stop offset="1" stop-color="#2F6B45"/>
+    </linearGradient>
+    <linearGradient id="leaf2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8BB98A"/>
+      <stop offset="1" stop-color="#3E7A52"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="560" cy="130" r="150" fill="#9CC59A" opacity="0.1"/>
+  <g stroke="url(#leaf2)" stroke-width="7" fill="none" stroke-linecap="round">
+    <path d="M400 600C400 470 330 360 210 300"/>
+    <path d="M400 600C400 470 470 360 590 300"/>
+    <path d="M400 600C400 440 400 320 400 210"/>
+  </g>
+  <g fill="url(#leaf1)">
+    <ellipse cx="196" cy="286" rx="96" ry="34" transform="rotate(-34 196 286)"/>
+    <ellipse cx="300" cy="336" rx="88" ry="30" transform="rotate(-28 300 336)"/>
+    <ellipse cx="604" cy="286" rx="96" ry="34" transform="rotate(34 604 286)"/>
+    <ellipse cx="500" cy="336" rx="88" ry="30" transform="rotate(28 500 336)"/>
+    <ellipse cx="400" cy="196" rx="34" ry="92"/>
+    <ellipse cx="338" cy="230" rx="52" ry="22" transform="rotate(-46 338 230)"/>
+    <ellipse cx="462" cy="230" rx="52" ry="22" transform="rotate(46 462 230)"/>
+  </g>
+  <g fill="url(#leaf2)" opacity="0.85">
+    <ellipse cx="146" cy="392" rx="70" ry="24" transform="rotate(-18 146 392)"/>
+    <ellipse cx="654" cy="392" rx="70" ry="24" transform="rotate(18 654 392)"/>
+    <ellipse cx="256" cy="470" rx="76" ry="26" transform="rotate(-12 256 470)"/>
+    <ellipse cx="548" cy="470" rx="76" ry="26" transform="rotate(12 548 470)"/>
+  </g>
+  <g stroke="#C6DDBE" stroke-width="2" opacity="0.35">
+    <path d="M118 268l110 44M300 320l86 34M690 268l-110 44M500 320l-86 34"/>
+    <path d="M400 108v168"/>
+  </g>
+</svg>

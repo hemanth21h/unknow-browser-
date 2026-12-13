@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery — Workshop Notes</title>
+<style>
+  :root{--ink:#14161A;--muted:#77808C;--line:#E4E5E1;--paper:#F7F7F4}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  header{padding:26px 20px 8px;max-width:1040px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:650;color:var(--muted);margin:0 0 26px}
+  .brand i{width:15px;height:15px;border-radius:5px;display:block;
+    background:conic-gradient(from 200deg,#10B394,#6F7CF6,#10B394)}
+  h1{margin:0 0 8px;font-size:31px;line-height:1.12;letter-spacing:-.03em}
+  header p{margin:0;font-size:14px;line-height:1.6;color:var(--muted);max-width:52ch}
+  nav{display:flex;gap:16px;margin-top:18px;font-size:12.5px}
+  nav a{color:var(--muted);text-decoration:none}
+  nav a:hover{color:var(--ink)}
+  main{max-width:1040px;margin:0 auto;padding:20px}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}
+  figure{margin:0}
+  figure img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:10px;background:#E8E7E1}
+  figcaption{font-size:11.5px;line-height:1.5;color:var(--muted);margin-top:7px}
+  figcaption b{display:block;color:var(--ink);font-size:12px;font-weight:600;margin-bottom:1px}
+  footer{max-width:1040px;margin:0 auto;padding:20px 20px 60px;font-size:12px;color:var(--muted);line-height:1.7}
+  @media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <p class="brand"><i></i>Workshop Notes</p>
+  <h1>Twelve benches, twelve drawers</h1>
+  <p>Photographs from a year of Saturday sessions. Try View Only Images from the menu, then batch-save them through the downloader.</p>
+  <nav>
+    <a href="./start.html">Start</a>
+    <a href="./news.html">The Quiet Repair</a>
+    <a href="./about.html">About</a>
+  </nav>
+</header>
+
+<main>
+  <div class="grid">
+    <figure><img src="../img/coast.svg" alt="Cliffs above a pale sea at low sun"><figcaption><b>Tide line</b>Field notes, October</figcaption></figure>
+    <figure><img src="../img/studio.svg" alt="A repair bench covered in tools"><figcaption><b>Bench nineteen</b>Everything within reach</figcaption></figure>
+    <figure><img src="../img/night.svg" alt="A city skyline lit at night"><figcaption><b>Late shift</b>The room after closing</figcaption></figure>
+    <figure><img src="../img/fern.svg" alt="Fern fronds in soft green light"><figcaption><b>Greenhouse</b>Salvaged glass panels</figcaption></figure>
+    <figure><img src="../img/street.svg" alt="A narrow street seen in perspective"><figcaption><b>Route home</b>Same walk, twelve years</figcaption></figure>
+    <figure><img src="../img/loom.svg" alt="A woven textile in ochre stripes"><figcaption><b>Loom study</b>Restored 1954 shuttle</figcaption></figure>
+    <figure><img src="../img/coast.svg" alt="Cliffs above a pale sea at low sun"><figcaption><b>Tide line II</b>Second exposure</figcaption></figure>
+    <figure><img src="../img/night.svg" alt="A city skyline lit at night"><figcaption><b>Windows</b>Forty-one lit rooms</figcaption></figure>
+    <figure><img src="../img/studio.svg" alt="A repair bench covered in tools"><figcaption><b>Drawer two</b>Nothing matches</figcaption></figure>
+    <figure><img src="../img/fern.svg" alt="Fern fronds in soft green light"><figcaption><b>Cutting</b>Taken against advice</figcaption></figure>
+    <figure><img src="../img/street.svg" alt="A narrow street seen in perspective"><figcaption><b>Detour</b>Wrong turn, kept</figcaption></figure>
+    <figure><img src="../img/loom.svg" alt="A woven textile in ochre stripes"><figcaption><b>Selvedge</b>Edge of the bolt</figcaption></figure>
+  </div>
+</main>
+
+<footer>
+  Images in this gallery are generated vector artwork bundled with the demo site. Saving them exercises the sniffer and the parallel downloader for real.
+</footer>
+</body>
+</html>

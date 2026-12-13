@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Quiet Repair — Workshop Notes</title>
+<style>
+  :root{--ink:#15181C;--soft:#3F4650;--muted:#7B838F;--line:#E2E1DB;--paper:#FBFAF6}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:ui-serif,Georgia,"Iowan Old Style",'Times New Roman',serif;-webkit-font-smoothing:antialiased}
+  .sitenav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;
+    padding:12px 20px;background:rgba(251,250,246,.96);border-bottom:1px solid var(--line);
+    font-family:ui-sans-serif,system-ui,sans-serif;font-size:12.5px;backdrop-filter:blur(8px)}
+  .sitenav b{font-weight:700;letter-spacing:-.01em}
+  .sitenav a{color:var(--soft);text-decoration:none;margin-left:auto}
+  .sitenav a + a{margin-left:14px}
+  .ad-slot{display:flex;align-items:center;justify-content:center;gap:10px;
+    margin:14px 20px;height:88px;border-radius:12px;border:1px dashed #C9C6BB;
+    background:repeating-linear-gradient(45deg,#F2F0E8,#F2F0E8 10px,#EDEAE1 10px,#EDEAE1 20px);
+    font-family:ui-sans-serif,system-ui,sans-serif;font-size:11px;color:#8C8779;letter-spacing:.06em;text-transform:uppercase}
+  .ad-banner{max-width:1080px;margin:0 auto}
+  main{max-width:1080px;margin:0 auto;padding:20px 20px 70px;display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:44px}
+  article{max-width:660px}
+  .kicker{font-family:ui-sans-serif,system-ui,sans-serif;font-size:11px;font-weight:700;
+    letter-spacing:.14em;text-transform:uppercase;color:#B4552E;margin:0 0 12px}
+  h1{margin:0 0 14px;font-size:42px;line-height:1.1;letter-spacing:-.028em}
+  .dek{margin:0 0 18px;font-size:18px;line-height:1.55;color:var(--soft)}
+  .byline{font-family:ui-sans-serif,system-ui,sans-serif;font-size:12.5px;color:var(--muted);
+    margin:0 0 24px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .byline b{color:var(--soft);font-weight:600}
+  figure{margin:26px 0}
+  figure img{width:100%;height:auto;display:block;border-radius:12px}
+  figcaption{font-family:ui-sans-serif,system-ui,sans-serif;font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+  p{font-size:18.5px;line-height:1.72;margin:0 0 20px}
+  .drop::first-letter{float:left;font-size:64px;line-height:.82;padding:6px 10px 0 0;font-weight:600}
+  h2{font-size:25px;line-height:1.25;letter-spacing:-.015em;margin:34px 0 12px}
+  blockquote{margin:26px 0;padding:4px 0 4px 20px;border-left:3px solid #D9B9A6;
+    font-size:22px;line-height:1.5;color:#4C4237;font-style:italic}
+  blockquote cite{display:block;margin-top:10px;font-size:12px;font-style:normal;
+    font-family:ui-sans-serif,system-ui,sans-serif;color:var(--muted);letter-spacing:.02em}
+  aside{font-family:ui-sans-serif,system-ui,sans-serif}
+  aside h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+  .mostread{margin:0 0 26px;padding:0;list-style:none}
+  .mostread li{padding:11px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45}
+  .mostread li b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#B4552E;margin-bottom:3px}
+  .newsletter{padding:18px;border-radius:14px;background:#F1EFE6;border:1px solid #E2DFD2}
+  .newsletter b{display:block;font-size:14px;margin-bottom:6px}
+  .newsletter p{font-size:12px;line-height:1.55;color:var(--soft);margin:0 0 12px}
+  .newsletter input{width:100%;padding:9px 11px;border-radius:8px;border:1px solid #D6D2C3;
+    background:#fff;font-size:13px;font-family:inherit}
+  .newsletter button{margin-top:8px;width:100%;padding:10px;border:0;border-radius:8px;
+    background:#232A22;color:#F6F4EC;font-size:12.5px;font-weight:600;font-family:inherit}
+  .cookie{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;max-width:520px;margin:0 auto;
+    display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:14px;
+    background:#1D211C;color:#EDEBE2;font-family:ui-sans-serif,system-ui,sans-serif;font-size:12px;line-height:1.45;
+    box-shadow:0 20px 50px -24px rgba(0,0,0,.6)}
+  .cookie button{margin-left:auto;flex:none;padding:7px 12px;border-radius:8px;border:1px solid #57604F;
+    background:transparent;color:#DFE6D8;font-size:11.5px;font-weight:600;font-family:inherit}
+  .related{margin-top:36px;padding-top:24px;border-top:1px solid var(--line);
+    font-family:ui-sans-serif,system-ui,sans-serif}
+  .related h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+  .related a{display:block;padding:10px 0;border-top:1px solid var(--line);color:var(--ink);
+    text-decoration:none;font-size:13.5px}
+  .related a span{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+  @media(max-width:900px){main{grid-template-columns:1fr;gap:0}aside{display:none}h1{font-size:33px}p{font-size:17.5px}}
+</style>
+</head>
+<body>
+
+<nav class="sitenav">
+  <b>Workshop Notes</b>
+  <a href="./start.html">Start</a>
+  <a href="./gallery.html">Gallery</a>
+  <a href="./about.html">About</a>
+</nav>
+
+<div class="ad-slot ad-banner ad-slot-top" data-ad-slot="leaderboard">Advertisement · 970 × 90</div>
+
+<main>
+  <article>
+    <p class="kicker">Craft · Repair</p>
+    <h1>The quiet economics of repair cafés</h1>
+    <p class="dek">A table, a soldering iron and forty strangers who would rather fix a kettle than replace it. Inside the volunteer rooms quietly undercutting the buy-new economy.</p>
+    <p class="byline">By <b>Mira Okafor</b> · <time datetime="2026-11-18">18 November 2026</time> · 9 min read</p>
+
+    <figure>
+      <img src="../img/studio.svg" alt="A cluttered repair bench with tools and a disassembled radio">
+      <figcaption>A Saturday session in a church hall in Leeds. The tea is free; the advice is better than the tea.</figcaption>
+    </figure>
+
+    <p class="drop">The queue forms before the doors open. By half past nine there is a slow-moving line of people holding kettles, lamps, bicycles, a sewing machine in a shopping bag and one very brave toaster. Nobody here is paying for a repair. That is rather the point.</p>
+
+    <p>The modern repair café began in Amsterdam in 2009, when a journalist named Martine Postma decided that the answer to throwaway electronics was not a lecture but a table. Fifteen years later there are more than three thousand of them, staffed almost entirely by volunteers who know one thing extremely well and are happy to be interrupted about it.</p>
+
+    <h2>A litre of tea and a multimeter</h2>
+
+    <p>What the numbers show is unglamorous but stubborn. Roughly nine in ten items brought to a repair café are fixed, either on the day or after a part arrives. The average repair takes forty minutes. The most common faults are broken cables, worn belts, dirty switches and a remarkable quantity of loose screws.</p>
+
+    <p>“People arrive apologising,” says Dev, a retired electronics teacher who has volunteered for six years. “They think they have broken it. Usually the manufacturer broke it first — a connector that can’t be opened, a battery glued behind glass, a screw with a head that only exists in one factory in Shenzhen.”</p>
+
+    <blockquote>
+      The cheapest device is the one you already own. Everything else is marketing.
+      <cite>Dev Raman, volunteer repairer</cite>
+    </blockquote>
+
+    <div class="ad-slot" data-ad-slot="in-article">Advertisement · in-article</div>
+
+    <h2>What the fix actually costs</h2>
+
+    <p>A replacement kettle retails for about twenty-eight pounds. Its embodied emissions — the mining, shipping, moulding and packaging — are roughly thirty kilograms of carbon dioxide, most of it spent before the thing is switched on. A new cable costs a pound and takes eleven minutes to fit. The arithmetic is not subtle; it simply isn’t in anybody’s business model.</p>
+
+    <p>Which is why the cafés have started collecting data as carefully as they collect screwdrivers. Volunteers log each item, its fault, its fate and its estimated weight. That dataset now drives right-to-repair arguments in several parliaments, where a repair café statistic is harder to dismiss than a campaign slogan.</p>
+
+    <figure>
+      <img src="../img/loom.svg" alt="A striped textile pattern in warm ochre and rust tones">
+      <figcaption>Textiles are the fastest-growing category: hems, zips and the mysterious case of the vanishing button.</figcaption>
+    </figure>
+
+    <h2>The social repair</h2>
+
+    <p>Ask the volunteers why they come and the answers rarely start with the environment. They start with the room. People who have never met sit shoulder to shoulder, holding a lamp steady for a stranger. Teenagers learn to strip a wire. Somebody’s grandmother fixes somebody’s headphones and refuses all thanks.</p>
+
+    <p>Several cafés report that a third of their visitors return as volunteers. That is an unusual retention rate for anything, let alone for unpaid work that smells faintly of solder.</p>
+
+    <p>The movement’s weakness is equally clear. It runs on retired people with time and a church hall that doesn’t charge rent. It cannot scale the way a retailer scales, and it should not try. What it can do — and increasingly does — is teach the rest of us that the object in our hands is not sealed, not magic, and not finished with us yet.</p>
+
+    <section class="related">
+      <h3>More from Workshop Notes</h3>
+      <a href="./gallery.html">Twelve benches, twelve drawers <span>Photo essay · 4 min</span></a>
+      <a href="./about.html">Who fixes the fixers? <span>Comment · 6 min</span></a>
+      <a href="./start.html">Back to the start page <span>Soul Start</span></a>
+    </section>
+  </article>
+
+  <aside>
+    <h3>Most read</h3>
+    <ol class="mostread">
+      <li><b>01</b>The kettle that outlived three governments</li>
+      <li><b>02</b>How to read a capacitor without swearing</li>
+      <li><b>03</b>Zips: a short history of a very good idea</li>
+      <li><b>04</b>Why your charger cable dies first</li>
+      <li><b>05</b>Notes from a bicycle workshop</li>
+    </ol>
+
+    <div class="newsletter">
+      <b>The Friday fix</b>
+      <p>One repair, one tool, one story. Sent weekly, no tracking pixels, no upsells.</p>
+      <input type="email" placeholder="you@example.com">
+      <button type="button">Subscribe</button>
+    </div>
+
+    <div class="ad-slot" data-ad-slot="sidebar" style="margin:22px 0 0;height:250px">Advertisement · 300 × 250</div>
+  </aside>
+</main>
+
+<div class="cookie">
+  <span>We use cookies to remember your reading position and to target the two adverts on this page.</span>
+  <button type="button">Got it</button>
+</div>
+
+</body>
+</html>

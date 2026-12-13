@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search — Soul Start</title>
+<style>
+  :root{--ink:#0E1116;--soft:#4C5460;--muted:#828B98;--line:#E4E7EC;--accent:#0F8F76}
+  *{box-sizing:border-box}
+  body{margin:0;background:#F8F9F8;color:var(--ink);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:680px;margin:0 auto;padding:32px 20px 60px}
+  .brand{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:650;color:var(--muted);margin:0 0 22px}
+  .brand i{width:15px;height:15px;border-radius:5px;display:block;
+    background:conic-gradient(from 200deg,#10B394,#6F7CF6,#10B394)}
+  h1{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+  .q{color:var(--accent)}
+  .sub{margin:0 0 22px;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .result{display:block;padding:14px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+  .result b{display:block;font-size:15px;font-weight:600;margin-bottom:4px}
+  .result span{display:block;font-size:12.5px;line-height:1.55;color:var(--soft)}
+  .result em{display:block;font-style:normal;font-family:ui-monospace,Menlo,monospace;
+    font-size:10.5px;color:var(--muted);margin-top:5px}
+  .external{margin-top:26px;padding:16px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+  .external p{margin:0 0 10px;font-size:12.5px;color:var(--soft);line-height:1.6}
+  .external a{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:9px;
+    background:#0F8F76;color:#fff;text-decoration:none;font-size:12.5px;font-weight:600}
+  .empty{font-size:13px;color:var(--soft);line-height:1.6;padding:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="brand"><i></i>Soul Start · local search</p>
+  <h1>Results for <span class="q" id="query">—</span></h1>
+  <p class="sub">This build ships a small offline web so every tool has something real to act on. Results come from those bundled pages.</p>
+  <div id="results"></div>
+
+  <div class="external">
+    <p>Need the actual internet? Send this query to a search engine in a new tab — the browser will hand it off, since most sites refuse to be framed.</p>
+    <a id="webLink" href="https://duckduckgo.com/" target="_blank" rel="noopener noreferrer">Search the open web ↗</a>
+  </div>
+</div>
+
+<script>
+  const PAGES = [
+    { url: "./start.html", title: "Soul Start", desc: "The new tab page: quick links to the bundled pages and a tour of the shell.", tags: "home start new tab soul" },
+    { url: "./news.html", title: "The Quiet Economics of Repair Cafés", desc: "Long read with ad slots, a newsletter box, a sidebar and a cookie bar to test Reader Mode, Clean Mode and Block Area.", tags: "repair article read news café kettle fix" },
+    { url: "./gallery.html", title: "Twelve Benches, Twelve Drawers", desc: "A twelve-image gallery for View Only Images, batch saving and the parallel downloader.", tags: "gallery images photos download save bench" },
+    { url: "./about.html", title: "What This Build Does", desc: "Every feature that runs in the shell, and the ones that genuinely need native Android.", tags: "about features native android limits dns vpn" }
+  ];
+
+  const params = new URLSearchParams(location.search);
+  const q = (params.get("q") || "").trim();
+  document.getElementById("query").textContent = q || "(nothing)";
+  document.getElementById("webLink").href = "https://duckduckgo.com/?q=" + encodeURIComponent(q);
+
+  const needle = q.toLowerCase();
+  const hits = PAGES.filter((p) =>
+    !needle || (p.title + " " + p.desc + " " + p.tags).toLowerCase().includes(needle)
+  );
+
+  const host = document.getElementById("results");
+  if (!hits.length) {
+    host.innerHTML = '<p class="empty">Nothing in the bundled web matches that. Try “repair”, “images” or “features”.</p>';
+  } else {
+    host.innerHTML = hits.map((p) =>
+      '<a class="result" href="' + p.url + '"><b>' + p.title + '</b><span>' + p.desc + '</span><em>' + p.url + '</em></a>'
+    ).join("");
+  }
+</script>
+</body>
+</html>

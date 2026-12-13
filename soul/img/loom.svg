@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <pattern id="weave" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect width="14" height="14" fill="none"/>
+      <path d="M0 7h14M7 0v14" stroke="#000" stroke-opacity="0.12" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="600" fill="#EFE3CC"/>
+  <g>
+    <rect y="0" width="800" height="62" fill="#8C3F2B"/>
+    <rect y="62" width="800" height="18" fill="#D9A24A"/>
+    <rect y="80" width="800" height="96" fill="#B7613F"/>
+    <rect y="176" width="800" height="26" fill="#3E4B3C"/>
+    <rect y="202" width="800" height="120" fill="#E4C88E"/>
+    <rect y="322" width="800" height="34" fill="#8C3F2B"/>
+    <rect y="356" width="800" height="70" fill="#CBD2B4"/>
+    <rect y="426" width="800" height="18" fill="#D9A24A"/>
+    <rect y="444" width="800" height="86" fill="#A8543A"/>
+    <rect y="530" width="800" height="40" fill="#3E4B3C"/>
+    <rect y="570" width="800" height="30" fill="#E4C88E"/>
+  </g>
+  <rect width="800" height="600" fill="url(#weave)"/>
+  <g stroke="#7A3A28" stroke-width="3" opacity="0.5">
+    <path d="M120 0v600M320 0v600M520 0v600M700 0v600"/>
+  </g>
+  <g stroke="#2E382B" stroke-width="2" opacity="0.35">
+    <path d="M0 150h800M0 300h800M0 380h800M0 500h800"/>
+  </g>
+  <rect x="60" y="212" width="180" height="46" rx="4" fill="#3E4B3C" opacity="0.75"/>
+  <rect x="470" y="452" width="220" height="46" rx="4" fill="#8C3F2B" opacity="0.55"/>
+  <g fill="#EFE3CC" opacity="0.75">
+    <circle cx="640" cy="112" r="16"/>
+    <circle cx="672" cy="112" r="16"/>
+    <circle cx="656" cy="88" r="16"/>
+  </g>
+</svg>
